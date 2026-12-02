@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Ventas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1 th:text="'Registrar venta · ' + ${u.sede.nombre}">Registrar venta</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="columnas">
+        <form class="panel" th:action="@{/ventas}" method="post">
+            <label>Cliente
+                <select name="clienteId" required>
+                    <option th:each="c : ${clientes}" th:value="${c['ClienteId']}"
+                            th:text="${c['Codigo']} + ' · ' + ${c['Nombre']} + ' (' + ${c['Tipo']} + ')'"></option>
+                </select>
+            </label>
+            <label>Tipo de venta
+                <select name="tipo"><option>Contado</option><option value="Credito">Crédito</option></select>
+            </label>
+            <p class="nota">El precio se toma de la lista del cliente (minorista o mayorista) y lo fija la base de datos.</p>
+            <div class="linea" th:each="i : ${#numbers.sequence(1, 3)}">
+                <select name="productoId">
+                    <option value="">— producto —</option>
+                    <option th:each="p : ${productos}" th:value="${p['ProductoId']}"
+                            th:text="${p['Codigo']} + ' ' + ${p['Nombre']} + ' · C$' + ${p['Minorista']} + ' / C$' + ${p['Mayorista']}"></option>
+                </select>
+                <input name="cantidad" type="number" min="1" placeholder="Cant.">
+            </div>
+            <button type="submit">Registrar venta</button>
+        </form>
+        <section class="panel">
+            <h2>Existencias de la sucursal</h2>
+            <p class="nota">Lo que está en tránsito no se puede vender hasta que inventario confirme la recepción.</p>
+            <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

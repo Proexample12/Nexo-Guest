@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · NexoGest'">NexoGest</title>
+    <link rel="stylesheet" th:href="@{/css/nexogest.css}">
+</head>
+<body>
+
+<header th:fragment="barra(u)" class="barra">
+    <a class="marca" th:href="@{/}">NexoGest</a>
+    <nav>
+        <a sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}">Ventas</a>
+        <a sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}">Cobros</a>
+        <a sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}">Inventario</a>
+        <a sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}">Mi sucursal</a>
+        <a sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}">Almacén</a>
+        <a sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}">Catálogo</a>
+        <a sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}">Reportes</a>
+        <a sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}">Auditoría</a>
+    </nav>
+    <div class="quien">
+        <span th:text="${u.nombreCompleto}">Empleado</span>
+        <small th:text="${u.rolLegible} + ' · ' + ${u.sede.nombre}">Rol · Sede</small>
+        <form th:action="@{/logout}" method="post"><button class="enlace" type="submit">Salir</button></form>
+    </div>
+</header>
+
+<div th:fragment="mensajes">
+    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="aviso" th:if="${aviso}" th:text="${aviso}"></p>
+</div>
+
+<table th:fragment="existencias(filas)" class="tabla">
+    <thead><tr><th>Código</th><th>Producto</th><th class="num">Disponible</th><th class="num">En tránsito</th></tr></thead>
+    <tbody>
+    <tr th:each="f : ${filas}">
+        <td th:text="${f['Codigo']}"></td><td th:text="${f['Nombre']}"></td>
+        <td class="num" th:text="${f['Disponible']}"></td>
+        <td class="num" th:text="${f['EnTransito']}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<table th:fragment="traslados(filas)" class="tabla">
+    <thead><tr><th>Destino</th><th>Estado</th><th>Despacho (UTC)</th><th>Producto</th>
+        <th class="num">Despachado</th><th class="num">Recibido</th><th class="num">En tránsito</th><th class="num">Por aclarar</th></tr></thead>
+    <tbody>
+    <tr th:each="f : ${filas}">
+        <td th:text="${f['Destino']}"></td>
+        <td><span class="etiqueta" th:text="${f['Estado']}"></span></td>
+        <td th:text="${f['FechaDespachoUTC']}"></td>
+        <td th:text="${f['Codigo']} + ' ' + ${f['Producto']}"></td>
+        <td class="num" th:text="${f['Despachado']}"></td>
+        <td class="num" th:text="${f['RecibidoConfirmado'] ?: '—'}"></td>
+        <td class="num" th:text="${f['EnTransito']}"></td>
+        <td class="num" th:classappend="${f['PorAclarar'] > 0} ? 'alerta'" th:text="${f['PorAclarar']}"></td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

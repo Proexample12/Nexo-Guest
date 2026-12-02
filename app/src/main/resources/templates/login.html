@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Iniciar sesión')}"></head>
+<body class="entrada">
+<main class="caja-login">
+    <h1>NexoGest</h1>
+    <p class="sub">Distribuidora Nexo Comercial</p>
+    <p class="error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+    <p class="ok" th:if="${param.salir}">Sesión cerrada.</p>
+    <form th:action="@{/login}" method="post">
+        <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Entrar</button>
+    </form>
+    <p class="nota">Acceso para empleados. La administración de bases de datos se hace por SSMS, no por esta aplicación.</p>
+</main>
+</body>
+</html>

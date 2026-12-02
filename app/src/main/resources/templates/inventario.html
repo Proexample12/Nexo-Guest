@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Inventario')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1 th:text="'Inventario · ' + ${u.sede.nombre}">Inventario</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h2>Mercancía en tránsito</h2>
+    <p class="nota" th:if="${traslados.isEmpty()}">No hay traslados en tránsito hacia esta sucursal.</p>
+    <form class="panel" th:each="t : ${traslados}" th:action="@{/inventario/recepcion}" method="post">
+        <input type="hidden" name="trasladoId" th:value="${t.key}">
+        <h3 th:text="'Traslado despachado el ' + ${t.value[0]['FechaDespachoUTC']} + ' (UTC)'"></h3>
+        <table class="tabla">
+            <thead><tr><th>Producto</th><th class="num">Despachado</th><th>Recibido (contado)</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${t.value}">
+                <td th:text="${l['Codigo']} + ' ' + ${l['Nombre']}"></td>
+                <td class="num" th:text="${l['Despachado']}"></td>
+                <td>
+                    <input type="hidden" name="productoId" th:value="${l['ProductoId']}">
+                    <input name="recibido" type="number" min="0" th:max="${l['Despachado']}" th:value="${l['Despachado']}" required>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <button type="submit">Confirmar recepción</button>
+        <p class="nota">Si recibes menos de lo despachado, la diferencia queda "por aclarar" en corporativo.</p>
+    </form>
+    <h2>Existencias</h2>
+    <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
+</main>
+</body>
+</html>

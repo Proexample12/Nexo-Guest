@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mi sucursal')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1 th:text="'Supervisión · ' + ${u.sede.nombre}">Supervisión</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="columnas">
+        <section class="panel">
+            <h2>Existencias</h2>
+            <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
+        </section>
+        <section class="panel">
+            <h2>Últimas ventas de la sede</h2>
+            <table class="tabla">
+                <thead><tr><th>Comprobante</th><th>Fecha (UTC)</th><th>Registró</th><th>Tipo</th><th class="num">Total</th></tr></thead>
+                <tbody><tr th:each="v : ${ventas}">
+                    <td th:text="${v['NumeroComprobante']}"></td><td th:text="${v['FechaUTC']}"></td>
+                    <td th:text="${v['Cajero']}"></td><td th:text="${v['Tipo']}"></td><td class="num" th:text="${v['Total']}"></td>
+                </tr></tbody>
+            </table>
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Ventas consolidadas en corporativo</h2>
+        <p class="nota">Row-Level Security: este reporte de corporativo solo muestra tu sede.</p>
+        <table class="tabla">
+            <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total</th></tr></thead>
+            <tbody><tr th:each="c : ${consolidado}">
+                <td th:text="${c['Sede']}"></td><td th:text="${c['Fecha']}"></td>
+                <td class="num" th:text="${c['Ventas']}"></td><td class="num" th:text="${c['Total']}"></td>
+            </tr></tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

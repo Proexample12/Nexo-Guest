@@ -1,0 +1,72 @@
+:root {
+    --fondo: #f4f6f8; --panel: #ffffff; --texto: #1c2733; --suave: #5b6b7a; --borde: #d9e0e6;
+    --marca: #1f5ea8; --marca-osc: #174a85; --ok: #1e7a46; --ok-fondo: #e6f4ec;
+    --error: #b42318; --error-fondo: #fdecea; --aviso: #8a5a00; --aviso-fondo: #fff4dc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 15px;
+       color: var(--texto); background: var(--fondo); }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.5rem; margin: 8px 0 16px; }
+h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 8px; }
+
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 10px 16px;
+         background: var(--marca); color: #fff; }
+.barra a { color: #fff; text-decoration: none; }
+.barra nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
+.barra nav a { padding: 4px 0; border-bottom: 2px solid transparent; }
+.barra nav a:hover { border-bottom-color: #fff; }
+.marca { font-weight: 700; font-size: 1.15rem; }
+.quien { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quien small { opacity: .85; }
+.enlace { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.panel h2:first-child { margin-top: 0; }
+label { display: block; margin-bottom: 12px; color: var(--suave); font-size: .9rem; }
+label input, label select { display: block; width: 100%; margin-top: 4px; }
+input, select { font: inherit; padding: 7px 9px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; color: var(--texto); }
+button { font: inherit; background: var(--marca); color: #fff; border: 0; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+button:hover { background: var(--marca-osc); }
+.linea { display: grid; grid-template-columns: 1fr 90px; gap: 8px; margin-bottom: 8px; }
+.en-linea { display: flex; gap: 6px; }
+.en-linea input { width: 100px; }
+
+.tabla { width: 100%; border-collapse: collapse; background: var(--panel); font-size: .92rem; }
+.tabla th, .tabla td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+.tabla th { background: #eaf0f6; font-weight: 600; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.fuerte { font-weight: 700; }
+.alerta { color: var(--error); font-weight: 700; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #eaf0f6; font-size: .85rem; }
+.etiqueta.mala { background: var(--error-fondo); color: var(--error); }
+
+.ok, .error, .aviso { padding: 10px 12px; border-radius: 8px; margin: 0 0 14px; }
+.ok { background: var(--ok-fondo); color: var(--ok); }
+.error { background: var(--error-fondo); color: var(--error); }
+.aviso { background: var(--aviso-fondo); color: var(--aviso); }
+.nota { color: var(--suave); font-size: .85rem; margin: 6px 0 10px; }
+
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; background: var(--panel);
+         border: 1px solid var(--borde); border-radius: 10px; padding: 14px 16px; max-width: 560px; }
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; font-weight: 600; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+.tarjeta { display: block; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px;
+           text-decoration: none; color: var(--texto); }
+.tarjeta:hover { border-color: var(--marca); }
+.tarjeta b { display: block; color: var(--marca); margin-bottom: 4px; }
+.tarjeta span { color: var(--suave); font-size: .9rem; }
+
+.entrada { display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+.caja-login { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 28px; width: 100%; max-width: 380px; margin: 16px; }
+.caja-login h1 { margin: 0; color: var(--marca); }
+.caja-login .sub { color: var(--suave); margin: 2px 0 18px; }
+.caja-login button { width: 100%; margin-top: 6px; }
+
+@media (max-width: 640px) {
+    .tabla { display: block; overflow-x: auto; }
+    .barra { gap: 8px; }
+}

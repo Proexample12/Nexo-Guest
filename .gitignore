@@ -1,0 +1,29 @@
+# Compilados
+app/target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secretos y configuración local: nunca al repositorio
+.env
+.env.*
+*.pfx
+*.p12
+*.jks
+cred*.json
+app/src/main/resources/application-local.properties
+
+# Documentos temporales de Office
+~$*.docx
+
+# Herramientas
+__pycache__/
+
+# Paquetes de despliegue
+dist/
+
+# Configuración local de Claude Code
+.claude/

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Reportes')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1>Reportes corporativos</h1>
+    <div class="columnas">
+        <section class="panel">
+            <h2>Ventas consolidadas por sede</h2>
+            <table class="tabla">
+                <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total C$</th></tr></thead>
+                <tbody><tr th:each="v : ${ventas}">
+                    <td th:text="${v['Sede']}"></td><td th:text="${v['Fecha']}"></td>
+                    <td class="num" th:text="${v['Ventas']}"></td><td class="num" th:text="${v['Total']}"></td>
+                </tr></tbody>
+            </table>
+        </section>
+        <section class="panel">
+            <h2>Última consolidación por sede</h2>
+            <p class="nota">Una sede sin datos recientes aparece como no disponible, no como cero ventas.</p>
+            <table class="tabla">
+                <thead><tr><th>Sede</th><th>Último dato recibido (UTC)</th><th>Último error (UTC)</th></tr></thead>
+                <tbody><tr th:each="c : ${consolidacion}">
+                    <td th:text="${c['Sede']}"></td>
+                    <td th:text="${c['UltimaConsolidacionOK'] ?: 'no disponible'}"></td>
+                    <td th:text="${c['UltimoError'] ?: '—'}"></td>
+                </tr></tbody>
+            </table>
+        </section>
+    </div>
+    <h2>Saldo por sede</h2>
+    <p class="nota">Lo informa cada sucursal; corporativo no descuenta las ventas por su cuenta.</p>
+    <table class="tabla">
+        <thead><tr><th>Código</th><th>Producto</th><th>Sede</th><th class="num">Disponible</th><th>Actualizado (UTC)</th></tr></thead>
+        <tbody><tr th:each="s : ${saldos}">
+            <td th:text="${s['Codigo']}"></td><td th:text="${s['Producto']}"></td><td th:text="${s['Sede']}"></td>
+            <td class="num" th:text="${s['Disponible']}"></td><td th:text="${s['ActualizadoUTC']}"></td>
+        </tr></tbody>
+    </table>
+    <h2>Traslados y conciliación</h2>
+    <table th:replace="~{fragmentos :: traslados(${traslados})}"></table>
+</main>
+</body>
+</html>

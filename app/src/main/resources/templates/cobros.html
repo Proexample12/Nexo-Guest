@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Cobros')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1 th:text="'Cuentas por cobrar · ' + ${u.sede.nombre}">Cuentas por cobrar</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <table class="tabla">
+        <thead><tr><th>Comprobante</th><th>Cliente</th><th class="num">Original</th><th class="num">Abonado</th>
+            <th class="num">Saldo</th><th>Vence</th><th sec:authorize="hasRole('CAJERO')">Abonar</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${saldos}">
+            <td th:text="${s['NumeroComprobante']}"></td>
+            <td th:text="${s['ClienteCodigo']} + ' ' + ${s['Cliente']}"></td>
+            <td class="num" th:text="${s['ImporteInicial']}"></td>
+            <td class="num" th:text="${s['Abonado']}"></td>
+            <td class="num fuerte" th:text="${s['Saldo']}"></td>
+            <td th:text="${s['Vencimiento']}"></td>
+            <td sec:authorize="hasRole('CAJERO')">
+                <form class="en-linea" th:if="${s['Saldo'] > 0}" th:action="@{/cobros}" method="post">
+                    <input type="hidden" name="ventaId" th:value="${s['VentaId']}">
+                    <input name="importe" type="number" step="0.01" min="0.01" required placeholder="C$">
+                    <button type="submit">Abonar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${saldos.isEmpty()}"><td colspan="7">No hay ventas a crédito.</td></tr>
+        </tbody>
+    </table>
+    <p class="nota">La base rechaza abonos mayores que el saldo; el importe original nunca se modifica.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Almacén')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1>Almacén central</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="columnas">
+        <form class="panel" th:action="@{/almacen/despacho}" method="post">
+            <h2>Despachar a sucursal</h2>
+            <label>Destino
+                <select name="destinoId" required>
+                    <option th:each="s : ${sedes}" th:value="${s['SedeId']}" th:text="${s['Nombre']}"></option>
+                </select>
+            </label>
+            <div class="linea" th:each="i : ${#numbers.sequence(1, 3)}">
+                <select name="productoId">
+                    <option value="">— producto —</option>
+                    <option th:each="p : ${productos}" th:value="${p['ProductoId']}" th:text="${p['Codigo']} + ' ' + ${p['Nombre']}"></option>
+                </select>
+                <input name="cantidad" type="number" min="1" placeholder="Cant.">
+            </div>
+            <button type="submit">Despachar</button>
+            <p class="nota">Al despachar, la mercancía sale del almacén y queda en tránsito. La sucursal no puede venderla hasta confirmar la recepción.</p>
+        </form>
+        <section class="panel">
+            <h2>Existencia del almacén</h2>
+            <table class="tabla">
+                <thead><tr><th>Código</th><th>Producto</th><th class="num">Disponible</th></tr></thead>
+                <tbody><tr th:each="e : ${existencia}">
+                    <td th:text="${e['Codigo']}"></td><td th:text="${e['Nombre']}"></td><td class="num" th:text="${e['Disponible']}"></td>
+                </tr></tbody>
+            </table>
+        </section>
+    </div>
+    <h2>Traslados recientes</h2>
+    <table th:replace="~{fragmentos :: traslados(${traslados})}"></table>
+</main>
+</body>
+</html>

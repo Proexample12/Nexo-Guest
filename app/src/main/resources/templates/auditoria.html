@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Auditoría')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1>Auditoría · Nexo_Corporativa</h1>
+    <h2>Operaciones registradas</h2>
+    <p class="nota">Empleado = quien hizo la operación. Cuenta de conexión = la cuenta de servicio o integración por la que llegó.</p>
+    <table class="tabla">
+        <thead><tr><th>Fecha (UTC)</th><th>Operación</th><th>Objeto</th><th>Empleado</th><th>Cuenta de conexión</th>
+            <th>Sede</th><th>IP de origen</th><th>Resultado</th></tr></thead>
+        <tbody><tr th:each="o : ${operaciones}">
+            <td th:text="${o['FechaUTC']}"></td><td th:text="${o['Tipo']}"></td><td th:text="${o['Objeto']}"></td>
+            <td th:text="${o['Empleado']}"></td><td th:text="${o['CuentaConexion']}"></td><td th:text="${o['SedeId']}"></td>
+            <td th:text="${o['IpOrigen']}"></td><td th:text="${o['Resultado']}"></td>
+        </tr></tbody>
+    </table>
+    <h2>Corridas de integración</h2>
+    <table class="tabla">
+        <thead><tr><th>#</th><th>Proceso</th><th>Sede</th><th>Inicio (UTC)</th><th class="num">Leídos</th>
+            <th class="num">Aplicados</th><th class="num">Duplicados</th><th>Resultado</th><th>Error</th></tr></thead>
+        <tbody><tr th:each="c : ${corridas}">
+            <td th:text="${c['CorridaId']}"></td><td th:text="${c['Proceso']}"></td><td th:text="${c['SedeId']}"></td>
+            <td th:text="${c['InicioUTC']}"></td><td class="num" th:text="${c['Leidos']}"></td>
+            <td class="num" th:text="${c['Aplicados']}"></td><td class="num" th:text="${c['Duplicados']}"></td>
+            <td><span class="etiqueta" th:classappend="${c['Resultado'] == 'Error'} ? 'mala'" th:text="${c['Resultado']}"></span></td>
+            <td th:text="${c['Error']}"></td>
+        </tr></tbody>
+    </table>
+</main>
+</body>
+</html>

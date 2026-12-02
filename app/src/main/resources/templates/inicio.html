@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<main>
+    <h1 th:text="'Hola, ' + ${u.nombreCompleto}">Hola</h1>
+    <dl class="ficha">
+        <dt>Usuario</dt><dd th:text="${u.username}"></dd>
+        <dt>Perfil</dt><dd th:text="${u.rolLegible}"></dd>
+        <dt>Sede</dt><dd th:text="${u.sede.nombre}"></dd>
+        <dt>Base de datos</dt><dd th:text="${u.sede.base}"></dd>
+        <dt>Credencial validada en</dt><dd th:text="${u.fuente}"></dd>
+    </dl>
+    <div class="tarjetas">
+        <a class="tarjeta" sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}"><b>Registrar venta</b><span>Precios vigentes y existencias de tu sucursal</span></a>
+        <a class="tarjeta" sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}"><b>Cuentas por cobrar</b><span>Saldos de clientes y abonos</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}"><b>Inventario</b><span>Mercancía en tránsito y recepción</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}"><b>Mi sucursal</b><span>Existencias, ventas y consolidado de tu sede</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}"><b>Almacén central</b><span>Existencias y despachos a sucursales</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}"><b>Catálogo</b><span>Precios y clientes corporativos</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}"><b>Reportes</b><span>Ventas consolidadas, saldos y traslados</span></a>
+        <a class="tarjeta" sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}"><b>Auditoría</b><span>Operaciones y corridas de integración</span></a>
+    </div>
+</main>
+</body>
+</html>
