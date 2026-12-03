@@ -43,6 +43,7 @@ GRANT EXECUTE ON ops.usp_RegistrarVenta   TO rol_vendedor;
 GRANT SELECT  ON cat.vPrecioVigente       TO rol_vendedor;
 GRANT SELECT  ON cat.ClienteReplica       TO rol_vendedor;
 GRANT SELECT  ON ops.vExistencia          TO rol_vendedor;
+GRANT EXECUTE ON ops.usp_RegistrarCliente TO rol_vendedor;      -- cliente nuevo en el mostrador
 DENY  INSERT, UPDATE, DELETE ON cat.PrecioReplica TO rol_vendedor;     -- no modifica precios corporativos
 
 -- Cajero: registra cobros y abonos
@@ -61,6 +62,7 @@ GRANT SELECT  ON ops.Movimiento                 TO rol_inventario;
 GRANT SELECT  ON SCHEMA::ops TO rol_gerente_sucursal;
 GRANT SELECT  ON SCHEMA::cat TO rol_gerente_sucursal;
 GRANT EXECUTE ON ops.usp_RegistrarDevolucion TO rol_gerente_sucursal;
+GRANT EXECUTE ON ops.usp_RegistrarCliente    TO rol_gerente_sucursal;
 
 -- Cuentas por cobrar: saldos y pagos (sin registrar ni anular abonos)
 GRANT SELECT ON ops.vSaldosCliente TO rol_cxc;

@@ -4,62 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · NexoGest'">NexoGest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" th:href="@{/css/nexogest.css}">
+    <script th:src="@{/js/nexogest.js}" defer></script>
 </head>
 <body>
 
-<header th:fragment="barra(u)" class="barra">
-    <a class="marca" th:href="@{/}">NexoGest</a>
-    <nav>
-        <a sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}">Ventas</a>
-        <a sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}">Cobros</a>
-        <a sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}">Inventario</a>
-        <a sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}">Mi sucursal</a>
-        <a sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}">Almacén</a>
-        <a sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}">Catálogo</a>
-        <a sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}">Reportes</a>
-        <a sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}">Auditoría</a>
-    </nav>
-    <div class="quien">
-        <span th:text="${u.nombreCompleto}">Empleado</span>
-        <small th:text="${u.rolLegible} + ' · ' + ${u.sede.nombre}">Rol · Sede</small>
-        <form th:action="@{/logout}" method="post"><button class="enlace" type="submit">Salir</button></form>
+<header th:fragment="barra(u, activa)" class="barra">
+    <div class="barra-in">
+        <a class="marca" th:href="@{/}" aria-label="Inicio de NexoGest">
+            <span class="marca-tile" aria-hidden="true">N</span><span class="marca-nombre">NexoGest</span>
+        </a>
+        <nav class="menu" aria-label="Secciones">
+            <a sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}" th:classappend="${activa == 'ventas'} ? 'activa'">Ventas</a>
+            <a sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}" th:classappend="${activa == 'cobros'} ? 'activa'">Cobros</a>
+            <a sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}" th:classappend="${activa == 'inventario'} ? 'activa'">Inventario</a>
+            <a sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}" th:classappend="${activa == 'sucursal'} ? 'activa'">Mi sucursal</a>
+            <a sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}" th:classappend="${activa == 'almacen'} ? 'activa'">Almacén</a>
+            <a sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}" th:classappend="${activa == 'catalogo'} ? 'activa'">Catálogo</a>
+            <a sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}" th:classappend="${activa == 'reportes'} ? 'activa'">Reportes</a>
+            <a sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}" th:classappend="${activa == 'auditoria'} ? 'activa'">Auditoría</a>
+        </nav>
+        <div class="quien">
+            <div class="quien-txt">
+                <b th:text="${u.nombreCompleto}">Empleado</b>
+                <span th:text="${u.rolLegible} + ' · ' + ${u.sede.nombre}">Rol · Sede</span>
+            </div>
+            <form th:action="@{/logout}" method="post"><button class="btn neutro chico" type="submit">Salir</button></form>
+        </div>
     </div>
 </header>
 
-<div th:fragment="mensajes">
-    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
-    <p class="error" th:if="${error}" th:text="${error}"></p>
-    <p class="aviso" th:if="${aviso}" th:text="${aviso}"></p>
+<div th:fragment="mensajes" th:remove="tag">
+    <p class="mensaje ok" role="status" th:if="${ok}" th:text="${ok}"></p>
+    <p class="mensaje error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="mensaje aviso" role="status" th:if="${aviso}" th:text="${aviso}"></p>
 </div>
 
-<table th:fragment="existencias(filas)" class="tabla">
-    <thead><tr><th>Código</th><th>Producto</th><th class="num">Disponible</th><th class="num">En tránsito</th></tr></thead>
-    <tbody>
-    <tr th:each="f : ${filas}">
-        <td th:text="${f['Codigo']}"></td><td th:text="${f['Nombre']}"></td>
-        <td class="num" th:text="${f['Disponible']}"></td>
-        <td class="num" th:text="${f['EnTransito']}"></td>
-    </tr>
-    </tbody>
-</table>
+<div th:fragment="existencias(filas)" class="tabla-caja">
+    <table class="tabla">
+        <thead><tr><th>Código</th><th>Producto</th><th class="num">Disponible</th><th class="num">En tránsito</th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${filas}">
+            <td class="cod" th:text="${f['Codigo']}"></td>
+            <td th:text="${f['Nombre']}"></td>
+            <td class="num fuerte" th:text="${f['Disponible']}"></td>
+            <td class="num" th:text="${f['EnTransito'] > 0} ? ${f['EnTransito']} : '—'"></td>
+        </tr>
+        <tr th:if="${filas.isEmpty()}"><td colspan="4" class="vacio">Sin existencias registradas.</td></tr>
+        </tbody>
+    </table>
+</div>
 
-<table th:fragment="traslados(filas)" class="tabla">
-    <thead><tr><th>Destino</th><th>Estado</th><th>Despacho (UTC)</th><th>Producto</th>
-        <th class="num">Despachado</th><th class="num">Recibido</th><th class="num">En tránsito</th><th class="num">Por aclarar</th></tr></thead>
-    <tbody>
-    <tr th:each="f : ${filas}">
-        <td th:text="${f['Destino']}"></td>
-        <td><span class="etiqueta" th:text="${f['Estado']}"></span></td>
-        <td th:text="${f['FechaDespachoUTC']}"></td>
-        <td th:text="${f['Codigo']} + ' ' + ${f['Producto']}"></td>
-        <td class="num" th:text="${f['Despachado']}"></td>
-        <td class="num" th:text="${f['RecibidoConfirmado'] ?: '—'}"></td>
-        <td class="num" th:text="${f['EnTransito']}"></td>
-        <td class="num" th:classappend="${f['PorAclarar'] > 0} ? 'alerta'" th:text="${f['PorAclarar']}"></td>
-    </tr>
-    </tbody>
-</table>
+<div th:fragment="traslados(filas)" class="tabla-caja">
+    <table class="tabla">
+        <thead><tr><th>Destino</th><th>Estado</th><th>Despacho (UTC)</th><th>Producto</th>
+            <th class="num">Despachado</th><th class="num">Recibido</th><th class="num">En tránsito</th><th class="num">Por aclarar</th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${filas}">
+            <td class="fuerte" th:text="${f['Destino']}"></td>
+            <td><span class="chip" th:classappend="${f['Estado'] == 'Recibido' or f['Estado'] == 'Cerrado'} ? 'ok' : (${f['Estado'] == 'Despachado' or f['Estado'] == 'Solicitado'} ? 'warn' : 'err')"
+                      th:text="${f['Estado']}"></span></td>
+            <td class="cod" th:text="${f['FechaDespachoUTC']}"></td>
+            <td th:text="${f['Codigo']} + ' · ' + ${f['Producto']}"></td>
+            <td class="num" th:text="${f['Despachado']}"></td>
+            <td class="num" th:text="${f['RecibidoConfirmado'] ?: '—'}"></td>
+            <td class="num" th:text="${f['EnTransito']}"></td>
+            <td class="num" th:classappend="${f['PorAclarar'] > 0} ? 'alerta'" th:text="${f['PorAclarar']}"></td>
+        </tr>
+        <tr th:if="${filas.isEmpty()}"><td colspan="8" class="vacio">No hay traslados.</td></tr>
+        </tbody>
+    </table>
+</div>
 
 </body>
 </html>

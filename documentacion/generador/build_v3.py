@@ -205,7 +205,7 @@ B.h2("5.5 Claves e identificadores")
 B.bul("SedeId fijo y común: 1 Central (CEN), 2 Norte (NOR), 3 Sur (SUR), 4 Este (EST), 8 Almacén Central (ALM), 9 Corporativo (COR). Cada base de sucursal guarda su sede en integ.ConfiguracionLocal.", "Sedes.")
 B.bul("Pedido, Venta, LineaVenta, Abono, Devolucion, Movimiento, Traslado y EventoPendiente usan uniqueidentifier generado en el origen (NEWSEQUENTIALID). Cada sede crea identificadores únicos sin consultar a corporativo, incluso con la integración caída, y la versión secuencial reduce la fragmentación del índice agrupado.", "Operaciones.")
 B.bul("NumeroComprobante = código de sede + correlativo de un SEQUENCE local (NOR-000001), con unique (SedeOrigen, NumeroComprobante). Sirve a las personas; la integración usa el GUID.", "Comprobante legible.")
-B.bul("ClienteId (GUID) y Codigo corporativo único (CLI-000001), asignado por cat.usp_GuardarCliente. Las ventas de contado sin cliente registrado usan el cliente genérico CLI-000000.", "Clientes.")
+B.bul("ClienteId (GUID) generado donde se registra el cliente. Corporativo asigna códigos CLI-000001 con cat.usp_GuardarCliente; una sucursal registra al cliente que llega a comprar con ops.usp_RegistrarCliente y un código con el prefijo de su sede (NOR-C-000001), de modo que dos sedes nunca generan el mismo código. El cliente queda disponible de inmediato para venderle y viaja a corporativo como aviso «Cliente», que se aplica antes que sus ventas; luego la distribución D1 lo entrega a las demás sedes con el mismo ClienteId y código. Mientras corporativo no lo confirma, en la sucursal aparece como «pendiente». La sucursal rechaza un nombre que ya existe entre sus clientes activos (error 50062); dos sedes que registren a la misma persona a la vez generan dos fichas, que corporativo puede unificar. Las ventas de contado sin cliente registrado usan el cliente genérico CLI-000000.", "Clientes.")
 B.bul("Producto, Categoria, Precio y Proveedor usan int asignado en corporativo (IDENTITY). Las réplicas copian el valor recibido.", "Maestros.")
 B.h2("5.6 Restricciones y reglas")
 B.tbl(["Regla", "Implementación", "Objeto"], [
@@ -250,7 +250,7 @@ B.h2("6.3 Flujos de información")
 B.tbl(["Flujo", "Qué viaja", "Modo", "Quién inicia", "Mecanismo", "Frecuencia", "Control"], [
     ["D1 Catálogos", "Productos, precios, clientes y usuarios de la app (hash)", "Transferencia incremental", "Job NexoGest_Distribucion (sucursales)", "integ.usp_TraerCatalogo: lee solo lo modificado (ModificadoUTC) y aplica MERGE", "15 min", "integ.CatalogoAplicado: lote, filas, resultado"],
     ["D2 Despachos", "Traslados despachados a la sede", "Transferencia", "Mismo Job, después del catálogo", "integ.usp_TraerDespachos crea TrasladoLocal con el mismo TrasladoId", "15 min", "PK TrasladoId; estado en tránsito"],
-    ["C1 Operaciones", "Ventas, abonos, devoluciones y recepciones", "Transferencia", "Job NexoGest_Consolidacion (CORP)", "integ.usp_ConsolidarSede: leer, aplicar una vez y confirmar", "15 min y a demanda", "EventoAplicado, PK de destino, BitacoraIntegracion"],
+    ["C1 Operaciones", "Clientes nuevos de la sucursal, ventas, abonos, devoluciones y recepciones", "Transferencia", "Job NexoGest_Consolidacion (CORP)", "integ.usp_ConsolidarSede: leer, aplicar una vez y confirmar", "15 min y a demanda", "EventoAplicado, PK de destino, BitacoraIntegracion"],
     ["C2 Saldos", "Existencia de cada sucursal", "Fotografía", "Mismo Job", "Reemplaza SaldoPorSede con su hora de actualización", "15 min", "Reemplaza; nunca descuenta"],
     ["Q1 Consulta técnica", "Existencia del almacén o de una sucursal", "En vivo", "DBA en SSMS", "SELECT por el servidor vinculado", "A demanda", "Sin pantalla en la aplicación"],
     ["Q2 Consulta corporativa", "Ventas consolidadas, saldos, traslados", "Datos consolidados", "Aplicación (svc_app_corp)", "Vistas rpt.*", "A demanda", "Muestra la hora del último dato por sede"],
@@ -288,10 +288,10 @@ B.bul("Solo el DBA crea, modifica o elimina cuentas y permisos; los cambios qued
 B.bul("La regla de IP decide quién llega al servicio; la identidad la deciden la cuenta, el rol y la sede.", "Red.")
 B.h2("7.2 Roles de base de datos (scripts 04b y 04c)")
 B.tbl(["Rol", "Base", "Concedido", "Denegado o ausente"], [
-    ["rol_vendedor", "Sucursal", "EXECUTE ops.usp_RegistrarVenta; SELECT cat.vPrecioVigente, cat.ClienteReplica, ops.vExistencia", "DENY INSERT/UPDATE/DELETE en cat.PrecioReplica; abonos"],
+    ["rol_vendedor", "Sucursal", "EXECUTE ops.usp_RegistrarVenta y ops.usp_RegistrarCliente; SELECT cat.vPrecioVigente, cat.ClienteReplica, ops.vExistencia", "DENY INSERT/UPDATE/DELETE en cat.PrecioReplica; abonos"],
     ["rol_cajero", "Sucursal", "EXECUTE ops.usp_RegistrarAbono; SELECT ops.vSaldosCliente, ops.Venta", "Administrar usuarios o precios"],
     ["rol_inventario", "Sucursal", "EXECUTE ops.usp_ConfirmarRecepcion, ops.usp_InspeccionarDevolucion; SELECT ops.vExistencia, ops.vTrasladosEnTransito, ops.Movimiento", "Vender; despachar"],
-    ["rol_gerente_sucursal", "Sucursal + rpt (RLS)", "SELECT esquemas ops y cat; EXECUTE ops.usp_RegistrarDevolucion; SELECT rpt.* en corporativo", "Ver ventas de otra sede"],
+    ["rol_gerente_sucursal", "Sucursal + rpt (RLS)", "SELECT esquemas ops y cat; EXECUTE ops.usp_RegistrarDevolucion y ops.usp_RegistrarCliente; SELECT rpt.* en corporativo", "Ver ventas de otra sede"],
     ["rol_cxc", "Sucursal / corporativo", "SELECT ops.vSaldosCliente, ops.CuentaCobrar, ops.Abono · cons.AbonoConsolidado, rpt.vVentasPorSede", "Insertar o anular abonos"],
     ["rol_almacen", "Corporativa", "EXECUTE alm.usp_RegistrarEntrada, alm.usp_CrearTraslado, alm.usp_Despachar; SELECT integ.vExistenciaAlmacen, rpt.vTraslados, cat.Producto, cat.Proveedor, cat.Sede", "Confirmar la recepción en destino"],
     ["rol_admin_comercial", "Corporativa", "EXECUTE cat.usp_GuardarProducto, cat.usp_GuardarPrecio, cat.usp_GuardarCliente; SELECT esquema cat", "DENY INSERT/UPDATE/DELETE en cons"],
@@ -329,13 +329,13 @@ sec7 = tomar()
 # Aplicación
 # =====================================================================
 B.h1("Aplicación de gestión comercial (entregable 11)")
-B.p("NexoGest es una aplicación web con tres capas: páginas generadas en el servidor (Thymeleaf), lógica y seguridad (Spring Boot y Spring Security) y datos (las cinco bases). El navegador nunca recibe credenciales SQL; la política de seguridad de contenido solo permite recursos del propio servidor y las cookies de sesión son HttpOnly y SameSite estricto.")
+B.p("NexoGest es una aplicación web con tres capas: páginas generadas en el servidor (Thymeleaf), lógica y seguridad (Spring Boot y Spring Security) y datos (las cinco bases). El navegador nunca recibe credenciales SQL; la política de seguridad de contenido solo permite scripts y estilos del propio servidor (más las fuentes tipográficas de Google Fonts) y las cookies de sesión son HttpOnly y SameSite estricto.")
 B.tbl(["Perfil", "Usuario de prueba", "Pantalla", "Base y operación"], [
-    ["Vendedor", "vend.<sede>01", "Registrar venta y ver existencias", "Sucursal · ops.usp_RegistrarVenta"],
+    ["Vendedor", "vend.<sede>01", "Registrar venta, registrar cliente nuevo y ver existencias", "Sucursal · ops.usp_RegistrarVenta y ops.usp_RegistrarCliente"],
     ["Cajero", "caja.<sede>01", "Cuentas por cobrar y abonos", "Sucursal · ops.usp_RegistrarAbono"],
     ["Cuentas por cobrar", "cxc.norte", "Consultar saldos", "Sucursal · ops.vSaldosCliente"],
     ["Encargado de inventario", "inv.<sede>", "Mercancía en tránsito y recepción", "Sucursal · ops.usp_ConfirmarRecepcion"],
-    ["Gerente de sucursal", "gs.<sede>", "Existencias, ventas y consolidado de su sede", "Sucursal + corporativo con RLS"],
+    ["Gerente de sucursal", "gs.<sede>", "Existencias, ventas, clientes y consolidado de su sede", "Sucursal + corporativo con RLS"],
     ["Encargado de almacén", "alm.central", "Existencias del almacén y despachos", "Corporativo · alm.usp_CrearTraslado y alm.usp_Despachar"],
     ["Administración comercial", "com.admin", "Precios y clientes", "Corporativo · cat.usp_GuardarPrecio y cat.usp_GuardarCliente"],
     ["Gerente general", "gg.direccion", "Reportes consolidados", "Corporativo · rpt.*"],
@@ -344,6 +344,8 @@ B.tbl(["Perfil", "Usuario de prueba", "Pantalla", "Base y operación"], [
 B.p("Despliegue en Azure: el script herramientas/desplegar_azure.ps1 copia la aplicación a C:\\NexoGest, genera claves nuevas para las cuentas de servicio y un certificado autofirmado de 180 días, y registra una tarea programada que inicia la aplicación con Windows (HTTPS 443, cuenta SYSTEM). El navegador muestra una advertencia porque el certificado es autofirmado: el canal está cifrado con TLS, pero ninguna autoridad respalda la identidad del servidor; en la empresa se usaría un certificado emitido para el dominio interno.")
 B.p("Flujo probado de punta a punta en la aplicación (1 de diciembre de 2026, instancia de desarrollo): alm.central despachó 10 escobas a Norte (almacén 240 → 230); tras la distribución, inv.norte vio 10 en tránsito y 0 disponibles y confirmó la recepción; vend.norte01 vendió 1 (NOR-000001, quedan 9); tras la consolidación, gg.direccion vio la venta de C$250.00 y el saldo de Norte en 9. En Azure se comprobó el acceso desde una PC autorizada por HTTPS el 2 de diciembre de 2026.")
 B.img(EVI("web_desde_pc_azure.png"), width_in=5.4)
+B.p("Después de la actualización del 2 de diciembre de 2026 (clientes en sucursal y nueva interfaz), la web en Azure muestra el diseño nuevo:")
+B.img(EVI("web_nueva_interfaz_azure.png"), width_in=4.2)
 B.cap("Evidencia 2. La aplicación en Azure abierta desde la PC de un integrante (HTTPS a la IP pública de la VM), con el usuario vend.central01; la credencial se validó en corporativo.")
 sec_app = tomar()
 
@@ -430,6 +432,8 @@ B.tbl(["Fecha", "Evento", "Resultado o acción correctiva"], [
     ["02/12/2026", "keytool escribe por stderr y detuvo el script; PowerShell 5.1 rechazó el certificado al verificar", "Se evalúa el código de salida; la verificación usa curl -k"],
     ["02/12/2026", "Despliegue en Azure: 44 pasos de bases, web HTTPS y acceso desde una PC autorizada", "Correcto"],
     ["02/12/2026", "Pruebas R1–R4 de recuperación en la instancia de desarrollo", "Correctas (8.3); en Azure no ejecutadas por decisión del equipo"],
+    ["02/12/2026", "Revisión del diseño: la sucursal no podía registrar clientes nuevos (solo corporativo)", "Se agregó ops.usp_RegistrarCliente y el aviso «Cliente»; prueba P05 en la instancia de desarrollo: 14 de 14 correctas. Desplegado en Azure el 2/12/2026"],
+    ["02/12/2026", "Rediseño de la interfaz web a pedido del equipo (tipografía, espaciado, tablas, total estimado de la venta)", "Revisadas todas las pantallas en la instancia de desarrollo, en escritorio y celular. Desplegado en Azure el 2/12/2026 con herramientas/actualizar_azure.ps1, sin borrar datos"],
 ], [1.3, 4.6, 4.1], size=8.5)
 sec10 = tomar()
 
@@ -442,7 +446,7 @@ B.tbl(["N.º", "Entregable", "Estado", "Evidencia"], [
     ["2", "Nodos implementados", "Completo en Azure", "VM-NEXO-LAB01 con dos instancias y cinco bases"],
     ["3", "Modelo de datos y objetos SQL", "Completo", "Scripts 01–03; inciso 5"],
     ["4", "Política y matriz de seguridad", "Completo y probado", "Scripts 04; P02 (29/29)"],
-    ["5", "Interoperabilidad distribuida", "Completo y probado", "Scripts 05; P03 (21/21); carga inicial en Azure por servidores vinculados"],
+    ["5", "Interoperabilidad distribuida", "Completo y probado", "Scripts 05; P03 (21/21) y P05 (14/14, cliente nuevo en sucursal); carga inicial en Azure por servidores vinculados"],
     ["6", "Base multarchivo", "Completo en Azure", "Script 01b; inciso 9"],
     ["7", "Plan de aseguramiento y recuperación", "Diseñado y probado en desarrollo", "Inciso 8; R1–R4 correctas en desarrollo; pendientes en Azure"],
     ["8", "Mantenimiento, automatización y monitoreo", "Completo en Azure", "Scripts 06; Jobs habilitados; bitácoras"],

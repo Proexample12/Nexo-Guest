@@ -156,6 +156,53 @@ BEGIN
 END
 GO
 
+/* ======================= Cliente nuevo registrado en la sucursal =======================
+   El cliente queda disponible de inmediato en esta sede (aunque no haya enlace) y viaja a
+   corporativo como aviso 'Cliente'. Corporativo lo da de alta con el MISMO ClienteId y código,
+   y la distribución (D1) lo entrega a las demás sucursales.
+   ModificadoUTC = 1900-01-01 marca "aún no confirmado por corporativo": así no adelanta la marca
+   de agua de la distribución incremental; al volver desde corporativo se actualiza. */
+CREATE OR ALTER PROCEDURE ops.usp_RegistrarCliente
+    @Nombre     nvarchar(120),
+    @Tipo       varchar(10) = 'Minorista',          -- 'Minorista' | 'Mayorista'
+    @IpOrigen   varchar(45) = NULL,
+    @ClienteId  uniqueidentifier = NULL OUTPUT,
+    @Codigo     varchar(30) = NULL OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @Sede tinyint, @Cod char(3), @n int, @Evento nvarchar(max);
+    SELECT @Sede = SedeId, @Cod = SedeCodigo FROM integ.ConfiguracionLocal;
+    SET @Nombre = LTRIM(RTRIM(@Nombre));
+
+    IF @Nombre IS NULL OR LEN(@Nombre) < 3   THROW 50060, N'Escribe el nombre del cliente (al menos 3 letras).', 1;
+    IF @Tipo IS NULL OR @Tipo NOT IN ('Minorista', 'Mayorista')
+                                             THROW 50061, N'Tipo de cliente inválido (Minorista o Mayorista).', 1;
+    IF EXISTS (SELECT 1 FROM cat.ClienteReplica WHERE Nombre = @Nombre AND Activo = 1)
+                                             THROW 50062, N'Ya existe un cliente activo con ese nombre en esta sucursal. Búscalo en la lista.', 1;
+
+    SET @ClienteId = NEWID();
+
+    BEGIN TRANSACTION;
+        SET @n = NEXT VALUE FOR ops.SeqCliente;
+        SET @Codigo = @Cod + '-C-' + RIGHT('000000' + CAST(@n AS varchar(10)), 6);
+
+        INSERT cat.ClienteReplica (ClienteId, Codigo, Nombre, Tipo, Activo, ModificadoUTC)
+        VALUES (@ClienteId, @Codigo, @Nombre, @Tipo, 1, '19000101');
+
+        SET @Evento = (SELECT @ClienteId AS ClienteId, @Codigo AS Codigo, @Nombre AS Nombre, @Tipo AS Tipo,
+                              @Sede AS SedeId, SYSUTCDATETIME() AS FechaUTC, USER_NAME() AS Usuario
+                       FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
+        INSERT integ.EventoPendiente (OperacionId, Tipo, Contenido) VALUES (@ClienteId, 'Cliente', @Evento);
+
+        INSERT aud.Operacion (OperacionId, Tipo, Objeto, IpOrigen, Resultado)
+        VALUES (@ClienteId, 'Cliente', N'cat.ClienteReplica', @IpOrigen, 'OK');
+    COMMIT TRANSACTION;
+END
+GO
+
 /* ======================= Abono ======================= */
 CREATE OR ALTER PROCEDURE ops.usp_RegistrarAbono
     @VentaId   uniqueidentifier,

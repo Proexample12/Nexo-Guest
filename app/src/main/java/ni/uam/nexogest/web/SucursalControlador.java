@@ -29,8 +29,10 @@ public class SucursalControlador {
 
     /* ---------------- Venta (rol_vendedor) ---------------- */
     @GetMapping("/ventas")
-    public String ventas(@AuthenticationPrincipal UsuarioNexo u, Model m) {
+    public String ventas(@AuthenticationPrincipal UsuarioNexo u, Model m,
+                         @RequestParam(name = "cliente", required = false) String clienteElegido) {
         m.addAttribute("u", u);
+        m.addAttribute("clienteElegido", clienteElegido);
         m.addAttribute("clientes", bd.consultar(u.getBase(), u.getUsername(),
                 "SELECT ClienteId, Codigo, Nombre, Tipo FROM cat.ClienteReplica WHERE Activo = 1 ORDER BY Codigo"));
         m.addAttribute("productos", bd.consultar(u.getBase(), u.getUsername(),
@@ -59,6 +61,30 @@ public class SucursalControlador {
             return "Venta registrada: comprobante " + r.get("Numero") + ". Queda pendiente de consolidar en corporativo.";
         });
         return "redirect:/ventas";
+    }
+
+    /* ---------------- Cliente nuevo (rol_vendedor en el mostrador; rol_gerente_sucursal) ----------------
+       Se registra en la base de la sucursal y viaja a corporativo como aviso 'Cliente'. */
+    @PostMapping({"/ventas/cliente", "/sucursal/cliente"})
+    public String registrarCliente(@AuthenticationPrincipal UsuarioNexo u, HttpServletRequest req,
+                                   @RequestParam String nombre, @RequestParam String tipo,
+                                   RedirectAttributes flash) {
+        String[] id = new String[1];
+        Apoyo.ejecutar(flash, () -> {
+            Map<String, Object> r = bd.consultarUna(u.getBase(), u.getUsername(),
+                    "DECLARE @id uniqueidentifier, @cod varchar(30); "
+                    + "EXEC ops.usp_RegistrarCliente @Nombre = ?, @Tipo = ?, @IpOrigen = ?, "
+                    + "@ClienteId = @id OUTPUT, @Codigo = @cod OUTPUT; "
+                    + "SELECT CAST(@id AS varchar(36)) AS ClienteId, @cod AS Codigo",
+                    nombre, tipo, Apoyo.ip(req));
+            id[0] = String.valueOf(r.get("ClienteId"));
+            return "Cliente " + r.get("Codigo") + " registrado. Ya puedes venderle; corporativo lo recibirá en la próxima consolidación.";
+        });
+        boolean desdeVentas = req.getRequestURI().endsWith("/ventas/cliente");
+        if (desdeVentas && id[0] != null) {
+            return "redirect:/ventas?cliente=" + id[0];
+        }
+        return desdeVentas ? "redirect:/ventas" : "redirect:/sucursal";
     }
 
     /* ---------------- Cobros (rol_cajero registra; rol_cxc consulta) ---------------- */
@@ -120,6 +146,10 @@ public class SucursalControlador {
                 () -> bd.consultar(u.getBase(), u.getUsername(),
                         "SELECT TOP (20) NumeroComprobante, FechaUTC, Cajero, Tipo, Total FROM ops.Venta ORDER BY FechaUTC DESC")));
         // Reporte consolidado en corporativo: Row-Level Security deja ver solo esta sede
+        m.addAttribute("clientes", Apoyo.leer(m.asMap(), "Sucursal no disponible:",
+                () -> bd.consultar(u.getBase(), u.getUsername(),
+                        "SELECT Codigo, Nombre, Tipo, CASE WHEN ModificadoUTC = '19000101' THEN 0 ELSE 1 END AS Confirmado "
+                        + "FROM cat.ClienteReplica WHERE Activo = 1 ORDER BY Codigo")));
         m.addAttribute("consolidado", Apoyo.leer(m.asMap(), "Corporativo no disponible:",
                 () -> bd.consultar("corp", u.getUsername(),
                         "SELECT Sede, Fecha, Ventas, Total FROM rpt.vVentasPorSede ORDER BY Fecha DESC, Sede")));

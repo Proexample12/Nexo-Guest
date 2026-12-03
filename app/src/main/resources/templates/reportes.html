@@ -2,44 +2,83 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Reportes')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'reportes')}"></header>
 <main>
-    <h1>Reportes corporativos</h1>
-    <div class="columnas">
-        <section class="panel">
-            <h2>Ventas consolidadas por sede</h2>
-            <table class="tabla">
-                <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total C$</th></tr></thead>
-                <tbody><tr th:each="v : ${ventas}">
-                    <td th:text="${v['Sede']}"></td><td th:text="${v['Fecha']}"></td>
-                    <td class="num" th:text="${v['Ventas']}"></td><td class="num" th:text="${v['Total']}"></td>
-                </tr></tbody>
-            </table>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup">Dirección corporativa</p>
+            <h1>Reportes consolidados</h1>
+            <p class="lead">Lo que las cuatro sucursales enviaron a corporativo. Cada venta se cuenta una sola vez, aunque su aviso llegue dos veces.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="cifras">
+        <div class="cifra"><b th:text="'C$ ' + ${#numbers.formatDecimal(ventas.isEmpty() ? 0 : #aggregates.sum(ventas.![get('Total')]), 1, 'COMMA', 2, 'POINT')}">0</b><span>total vendido consolidado</span></div>
+        <div class="cifra"><b th:text="${ventas.isEmpty() ? 0 : #aggregates.sum(ventas.![get('Ventas')])}">0</b><span>ventas recibidas</span></div>
+        <div class="cifra"><b th:text="${consolidacion.?[get('UltimaConsolidacionOK') != null].size()} + ' de ' + ${consolidacion.size()}">0</b><span>sedes con datos recibidos</span></div>
+    </div>
+
+    <div class="rejilla">
+        <section class="bloque plano c-7">
+            <div class="bloque-cab"><h3>Ventas por sede y día</h3></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total C$</th></tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${ventas}">
+                        <td class="fuerte" th:text="${v['Sede']}"></td><td class="cod" th:text="${v['Fecha']}"></td>
+                        <td class="num" th:text="${v['Ventas']}"></td><td class="num fuerte" th:text="${v['Total']}"></td>
+                    </tr>
+                    <tr th:if="${ventas.isEmpty()}"><td colspan="4" class="vacio">Todavía no hay ventas consolidadas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
-        <section class="panel">
-            <h2>Última consolidación por sede</h2>
-            <p class="nota">Una sede sin datos recientes aparece como no disponible, no como cero ventas.</p>
-            <table class="tabla">
-                <thead><tr><th>Sede</th><th>Último dato recibido (UTC)</th><th>Último error (UTC)</th></tr></thead>
-                <tbody><tr th:each="c : ${consolidacion}">
-                    <td th:text="${c['Sede']}"></td>
-                    <td th:text="${c['UltimaConsolidacionOK'] ?: 'no disponible'}"></td>
-                    <td th:text="${c['UltimoError'] ?: '—'}"></td>
-                </tr></tbody>
-            </table>
+        <section class="bloque plano c-5">
+            <div class="bloque-cab"><div>
+                <h3>Último dato por sede</h3>
+                <p class="nota">Una sede sin datos recientes aparece como no disponible, no como cero ventas.</p>
+            </div></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Sede</th><th>Último dato (UTC)</th><th>Estado</th></tr></thead>
+                    <tbody><tr th:each="c : ${consolidacion}">
+                        <td class="fuerte" th:text="${c['Sede']}"></td>
+                        <td class="cod" th:text="${c['UltimaConsolidacionOK'] ?: 'no disponible'}"></td>
+                        <td><span class="chip" th:classappend="${c['UltimoError'] != null} ? 'err' : (${c['UltimaConsolidacionOK'] != null} ? 'ok' : 'warn')"
+                                  th:text="${c['UltimoError'] != null} ? 'Con error' : (${c['UltimaConsolidacionOK'] != null} ? 'Al día' : 'Sin datos')"
+                                  th:attr="title=${c['UltimoError']}"></span></td>
+                    </tr></tbody>
+                </table>
+            </div>
         </section>
     </div>
-    <h2>Saldo por sede</h2>
-    <p class="nota">Lo informa cada sucursal; corporativo no descuenta las ventas por su cuenta.</p>
-    <table class="tabla">
-        <thead><tr><th>Código</th><th>Producto</th><th>Sede</th><th class="num">Disponible</th><th>Actualizado (UTC)</th></tr></thead>
-        <tbody><tr th:each="s : ${saldos}">
-            <td th:text="${s['Codigo']}"></td><td th:text="${s['Producto']}"></td><td th:text="${s['Sede']}"></td>
-            <td class="num" th:text="${s['Disponible']}"></td><td th:text="${s['ActualizadoUTC']}"></td>
-        </tr></tbody>
-    </table>
-    <h2>Traslados y conciliación</h2>
-    <table th:replace="~{fragmentos :: traslados(${traslados})}"></table>
+
+    <section class="seccion">
+        <h2>Existencias por sede</h2>
+        <p class="nota">Las informa cada sucursal con su hora. Corporativo no descuenta las ventas por su cuenta.</p>
+        <div class="bloque plano">
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Código</th><th>Producto</th><th>Sede</th><th class="num">Disponible</th><th>Actualizado (UTC)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${saldos}">
+                        <td class="cod" th:text="${s['Codigo']}"></td><td th:text="${s['Producto']}"></td><td th:text="${s['Sede']}"></td>
+                        <td class="num fuerte" th:text="${s['Disponible']}"></td><td class="cod" th:text="${s['ActualizadoUTC']}"></td>
+                    </tr>
+                    <tr th:if="${saldos.isEmpty()}"><td colspan="5" class="vacio">Sin datos de existencias.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <h2>Traslados y conciliación</h2>
+        <p class="nota">Lo despachado por el almacén frente a lo que cada sucursal confirmó haber recibido.</p>
+        <div class="bloque plano"><div th:replace="~{fragmentos :: traslados(${traslados})}"></div></div>
+    </section>
 </main>
 </body>
 </html>

@@ -263,7 +263,16 @@ BEGIN
                 SET @Duplicados += 1;                                  -- reenvío: no se vuelve a sumar
             ELSE
             BEGIN
-                IF @Tipo = 'Venta'
+                IF @Tipo = 'Cliente'
+                BEGIN
+                    -- Cliente registrado en una sucursal: mismo ClienteId y código en toda la empresa.
+                    -- Se aplica antes que sus ventas (orden por CreadoUTC); si ya existe, no se duplica.
+                    INSERT cat.Cliente (ClienteId, Codigo, Nombre, Tipo, Activo)
+                    SELECT ClienteId, Codigo, Nombre, Tipo, 1
+                    FROM OPENJSON(@C) WITH (ClienteId uniqueidentifier, Codigo varchar(30), Nombre nvarchar(120), Tipo varchar(10)) AS j
+                    WHERE NOT EXISTS (SELECT 1 FROM cat.Cliente AS c WHERE c.ClienteId = j.ClienteId);
+                END
+                ELSE IF @Tipo = 'Venta'
                 BEGIN
                     INSERT cons.VentaConsolidada (VentaId, SedeId, NumeroComprobante, ClienteId, FechaUTC, Cajero, Tipo, Total)
                     SELECT VentaId, SedeId, NumeroComprobante, ClienteId, FechaUTC, Cajero, Tipo, Total

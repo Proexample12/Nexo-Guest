@@ -24,6 +24,7 @@ El documento completo del proyecto (incisos 1 a 14) está en [`documentacion/Nex
 Flujos principales:
 
 - **D · Distribución** (Job cada 15 min en sucursales): catálogo, precios, clientes, usuarios de la app y despachos llegan desde corporativo por `LS_NEXO_COR`.
+- **Clientes nuevos en sucursal:** el vendedor o el gerente registran al cliente en la tienda (`ops.usp_RegistrarCliente`, código con prefijo de la sede, p. ej. `NOR-C-000001`) y pueden venderle de inmediato. Viaja a corporativo como aviso `Cliente`, que se aplica antes que sus ventas, y la distribución lo entrega a las demás sedes con el mismo código.
 - **C · Consolidación** (Job cada 15 min en CORP): ventas, abonos, devoluciones y recepciones llegan por `LS_NEXO_SUC`. Cada aviso se aplica **una sola vez**, aunque se reenvíe.
 - **Q · Consulta técnica:** el DBA consulta la otra instancia por servidor vinculado desde SSMS.
 
@@ -34,7 +35,7 @@ Flujos principales:
 ```
 app/                 Aplicación web (Java 17, Spring Boot 3.5, Spring Security, Thymeleaf)
 sql/                 Scripts en orden de ejecución (00 a 08)
-sql/pruebas/         Pruebas: P01–P04 (solo desarrollo) y R1–R3 de recuperación
+sql/pruebas/         Pruebas: P01–P05 (solo desarrollo) y R1–R3 de recuperación
 herramientas/        Instalación local, despliegue en Azure, empaquetado y pruebas
 figuras/             Diagramas UML de despliegue (y el script que los dibuja)
 documentacion/       Documento del proyecto (v3), generador, evidencias e historial
@@ -164,9 +165,10 @@ Corporativo: `alm.central` (almacén) · `com.admin` (precios y clientes) · `gg
 | Matriz de permisos (29 comprobaciones) | `sql/pruebas/P02_matriz_permisos_local.sql` | Correcta (desarrollo) |
 | Servidores vinculados, interrupción y reintento (21) | `sql/pruebas/P03_integracion_y_reintento_local.sql` | Correcta (desarrollo) |
 | Jobs | `sql/pruebas/P04_jobs_local.sql` | Correcta (desarrollo) |
+| Cliente nuevo registrado en sucursal (14) | `sql/pruebas/P05_cliente_en_sucursal_local.sql` | Correcta (desarrollo) |
 | R1–R4 · recuperación | `sql/pruebas/R1…R3`, `herramientas/prueba_R4.ps1` | Correctas (desarrollo) |
 
-⚠ P01–P04 están pensadas solo para la instancia local de desarrollo: P01 y P03 vacían Norte y corporativo antes de empezar.
+⚠ P01–P05 están pensadas solo para la instancia local de desarrollo: P01 y P03 vacían Norte y corporativo antes de empezar.
 
 ## Regenerar el documento
 

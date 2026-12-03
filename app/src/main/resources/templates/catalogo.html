@@ -2,50 +2,82 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Catálogo')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'catalogo')}"></header>
 <main>
-    <h1>Catálogo corporativo</h1>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup">Nexo_Corporativa</p>
+            <h1>Catálogo corporativo</h1>
+            <p class="lead">Precios y clientes oficiales. Llegan a las cuatro sucursales con la distribución cada 15 minutos.</p>
+        </div>
+    </div>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <div class="columnas">
-        <form class="panel" th:action="@{/catalogo/precio}" method="post">
-            <h2>Publicar precio</h2>
-            <label>Producto
+
+    <div class="rejilla">
+        <form class="bloque c-6" th:action="@{/catalogo/precio}" method="post">
+            <div class="bloque-cab"><div>
+                <h3>Publicar precio</h3>
+                <p class="nota">Se agrega una vigencia nueva: las facturas anteriores conservan el precio que se cobró.</p>
+            </div></div>
+            <label class="campo"><span>Producto</span>
                 <select name="productoId" required>
-                    <option th:each="p : ${productos}" th:value="${p['ProductoId']}" th:text="${p['Codigo']} + ' ' + ${p['Nombre']}"></option>
+                    <option th:each="p : ${productos}" th:value="${p['ProductoId']}" th:text="${p['Codigo']} + ' · ' + ${p['Nombre']}"></option>
                 </select>
             </label>
-            <label>Lista <select name="lista"><option>Minorista</option><option>Mayorista</option></select></label>
-            <label>Importe (C$) <input name="importe" type="number" step="0.01" min="0.01" required></label>
-            <button type="submit">Publicar</button>
-            <p class="nota">Se agrega una vigencia nueva: las facturas anteriores conservan el precio cobrado.</p>
+            <fieldset class="campo">
+                <legend>Lista</legend>
+                <div class="segmento">
+                    <label><input type="radio" name="lista" value="Minorista" checked><span>Minorista</span></label>
+                    <label><input type="radio" name="lista" value="Mayorista"><span>Mayorista</span></label>
+                </div>
+            </fieldset>
+            <label class="campo"><span>Importe (C$)</span>
+                <input name="importe" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
+            <button class="btn" type="submit">Publicar precio</button>
         </form>
-        <form class="panel" th:action="@{/catalogo/cliente}" method="post">
-            <h2>Nuevo cliente</h2>
-            <label>Nombre <input name="nombre" maxlength="120" required></label>
-            <label>Tipo <select name="tipo"><option>Minorista</option><option>Mayorista</option></select></label>
-            <button type="submit">Crear cliente</button>
-            <p class="nota">Corporativo asigna el código único; las sucursales lo reciben con el catálogo.</p>
+        <form class="bloque c-6" th:action="@{/catalogo/cliente}" method="post">
+            <div class="bloque-cab"><div>
+                <h3>Nuevo cliente</h3>
+                <p class="nota">Corporativo asigna el código CLI-…; las sucursales también pueden registrar clientes con su propio prefijo.</p>
+            </div></div>
+            <label class="campo"><span>Nombre o razón social</span>
+                <input name="nombre" maxlength="120" required autocomplete="off"></label>
+            <fieldset class="campo">
+                <legend>Tipo de cliente</legend>
+                <div class="segmento">
+                    <label><input type="radio" name="tipo" value="Minorista" checked><span>Minorista</span></label>
+                    <label><input type="radio" name="tipo" value="Mayorista"><span>Mayorista</span></label>
+                </div>
+            </fieldset>
+            <button class="btn tono" type="submit">Crear cliente</button>
         </form>
     </div>
-    <div class="columnas">
-        <section class="panel">
-            <h2>Precios vigentes</h2>
-            <table class="tabla">
-                <thead><tr><th>Código</th><th>Producto</th><th class="num">Minorista</th><th class="num">Mayorista</th></tr></thead>
-                <tbody><tr th:each="p : ${productos}">
-                    <td th:text="${p['Codigo']}"></td><td th:text="${p['Nombre']}"></td>
-                    <td class="num" th:text="${p['Minorista']}"></td><td class="num" th:text="${p['Mayorista']}"></td>
-                </tr></tbody>
-            </table>
+
+    <div class="rejilla seccion">
+        <section class="bloque plano c-6">
+            <div class="bloque-cab"><h3>Precios vigentes</h3></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Código</th><th>Producto</th><th class="num">Minorista C$</th><th class="num">Mayorista C$</th></tr></thead>
+                    <tbody><tr th:each="p : ${productos}">
+                        <td class="cod" th:text="${p['Codigo']}"></td><td th:text="${p['Nombre']}"></td>
+                        <td class="num fuerte" th:text="${p['Minorista']}"></td><td class="num" th:text="${p['Mayorista']}"></td>
+                    </tr></tbody>
+                </table>
+            </div>
         </section>
-        <section class="panel">
-            <h2>Clientes</h2>
-            <table class="tabla">
-                <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th></tr></thead>
-                <tbody><tr th:each="c : ${clientes}">
-                    <td th:text="${c['Codigo']}"></td><td th:text="${c['Nombre']}"></td><td th:text="${c['Tipo']}"></td>
-                </tr></tbody>
-            </table>
+        <section class="bloque plano c-6">
+            <div class="bloque-cab"><h3>Clientes</h3></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Registrado en</th></tr></thead>
+                    <tbody><tr th:each="c : ${clientes}">
+                        <td class="cod" th:text="${c['Codigo']}"></td><td th:text="${c['Nombre']}"></td><td th:text="${c['Tipo']}"></td>
+                        <td><span class="chip" th:classappend="${#strings.startsWith(c['Codigo'], 'CLI')} ? '' : 'acento'"
+                                  th:text="${#strings.startsWith(c['Codigo'], 'CLI')} ? 'Corporativo' : 'Sucursal ' + ${#strings.substring(c['Codigo'], 0, 3)}"></span></td>
+                    </tr></tbody>
+                </table>
+            </div>
         </section>
     </div>
 </main>

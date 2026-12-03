@@ -1,18 +1,39 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Iniciar sesión')}"></head>
-<body class="entrada">
-<main class="caja-login">
-    <h1>NexoGest</h1>
-    <p class="sub">Distribuidora Nexo Comercial</p>
-    <p class="error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
-    <p class="ok" th:if="${param.salir}">Sesión cerrada.</p>
-    <form th:action="@{/login}" method="post">
-        <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
-        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-        <button type="submit">Entrar</button>
-    </form>
-    <p class="nota">Acceso para empleados. La administración de bases de datos se hace por SSMS, no por esta aplicación.</p>
-</main>
+<body>
+<div class="entrada">
+    <section class="entrada-lado">
+        <a class="marca" th:href="@{/}" aria-label="NexoGest">
+            <span class="marca-tile" aria-hidden="true">N</span><span class="marca-nombre">NexoGest</span>
+        </a>
+        <h1>Ventas, inventario y crédito de las cuatro sucursales</h1>
+        <p class="lead">Distribuidora Nexo Comercial. Cada sede trabaja con su propia base de datos y corporativo reúne la información sin contar nada dos veces.</p>
+        <div class="sedes" aria-label="Sedes">
+            <div class="sede"><b>Sucursal Central</b><span>Nexo_Central</span></div>
+            <div class="sede"><b>Sucursal Norte</b><span>Nexo_Norte</span></div>
+            <div class="sede"><b>Sucursal Sur</b><span>Nexo_Sur</span></div>
+            <div class="sede"><b>Sucursal Este</b><span>Nexo_Este</span></div>
+            <div class="sede"><b>Almacén Central</b><span>Nexo_Corporativa</span></div>
+            <div class="sede"><b>Dirección Corporativa</b><span>Nexo_Corporativa</span></div>
+        </div>
+    </section>
+    <main class="entrada-form">
+        <div class="caja-login">
+            <p class="sup">Acceso para empleados</p>
+            <h2>Iniciar sesión</h2>
+            <p class="mensaje error" role="alert" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+            <p class="mensaje ok" role="status" th:if="${param.salir}">Sesión cerrada.</p>
+            <form th:action="@{/login}" method="post">
+                <label class="campo"><span>Usuario</span>
+                    <input name="username" autocomplete="username" required autofocus placeholder="por ejemplo, vend.norte01"></label>
+                <label class="campo"><span>Contraseña</span>
+                    <input name="password" type="password" autocomplete="current-password" required></label>
+                <button class="btn ancho" type="submit">Entrar</button>
+            </form>
+            <p class="nota">La administración de las bases de datos se hace con SSMS dentro del servidor, no desde esta aplicación.</p>
+        </div>
+    </main>
+</div>
 </body>
 </html>

@@ -209,12 +209,25 @@ CREATE TABLE integ.EventoPendiente (
                                              CONSTRAINT PK_EventoPendiente PRIMARY KEY,
     OperacionId    uniqueidentifier NOT NULL,
     Tipo           varchar(30)    NOT NULL CONSTRAINT CK_EventoPendiente_Tipo
-                   CHECK (Tipo IN ('Venta', 'Pedido', 'Abono', 'Devolucion', 'RecepcionTraslado', 'AjusteInventario')),
+                   CHECK (Tipo IN ('Venta', 'Pedido', 'Abono', 'Devolucion', 'RecepcionTraslado', 'AjusteInventario', 'Cliente')),
     Contenido      nvarchar(max)  NOT NULL CONSTRAINT CK_EventoPendiente_Json CHECK (ISJSON(Contenido) = 1),
     CreadoUTC      datetime2(3)   NOT NULL CONSTRAINT DF_EventoPendiente_Creado DEFAULT (SYSUTCDATETIME()),
     ConfirmadoUTC  datetime2(3)   NULL,
     CONSTRAINT UQ_EventoPendiente_Operacion UNIQUE (OperacionId, Tipo)                                  -- [5.7]
 );
+
+-- v1.1: la sucursal también registra clientes (aviso 'Cliente'). Actualiza bases ya creadas.
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
+               WHERE name = N'CK_EventoPendiente_Tipo' AND definition LIKE N'%Cliente%')
+BEGIN
+    ALTER TABLE integ.EventoPendiente DROP CONSTRAINT CK_EventoPendiente_Tipo;
+    ALTER TABLE integ.EventoPendiente ADD CONSTRAINT CK_EventoPendiente_Tipo
+        CHECK (Tipo IN ('Venta', 'Pedido', 'Abono', 'Devolucion', 'RecepcionTraslado', 'AjusteInventario', 'Cliente'));
+END
+
+-- Código de los clientes registrados en esta sucursal: NOR-C-000001 (no choca con CLI-000001 de corporativo)
+IF OBJECT_ID(N'ops.SeqCliente') IS NULL
+    CREATE SEQUENCE ops.SeqCliente AS int START WITH 1 INCREMENT BY 1 NO CYCLE;
 
 IF OBJECT_ID(N'integ.CatalogoAplicado') IS NULL
 CREATE TABLE integ.CatalogoAplicado (

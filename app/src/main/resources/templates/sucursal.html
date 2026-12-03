@@ -2,36 +2,99 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Mi sucursal')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'sucursal')}"></header>
 <main>
-    <h1 th:text="'Supervisión · ' + ${u.sede.nombre}">Supervisión</h1>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup">Supervisión</p>
+            <h1 th:text="${u.sede.nombre}">Sucursal</h1>
+            <p class="lead">Lo que pasa en tu sede y lo que corporativo ya recibió de ella.</p>
+        </div>
+    </div>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <div class="columnas">
-        <section class="panel">
-            <h2>Existencias</h2>
-            <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
+
+    <div class="cifras">
+        <div class="cifra"><b th:text="${existencias.isEmpty() ? 0 : #aggregates.sum(existencias.![get('Disponible')])}">0</b><span>unidades disponibles</span></div>
+        <div class="cifra"><b th:text="${existencias.isEmpty() ? 0 : #aggregates.sum(existencias.![get('EnTransito')])}">0</b><span>unidades en tránsito</span></div>
+        <div class="cifra"><b th:text="${ventas.size()}">0</b><span>ventas recientes</span></div>
+        <div class="cifra"><b th:text="${clientes.?[get('Confirmado') == 0].size()}">0</b><span>clientes nuevos sin confirmar</span></div>
+    </div>
+
+    <div class="rejilla">
+        <section class="bloque plano c-5">
+            <div class="bloque-cab"><h3>Existencias</h3></div>
+            <div th:replace="~{fragmentos :: existencias(${existencias})}"></div>
         </section>
-        <section class="panel">
-            <h2>Últimas ventas de la sede</h2>
-            <table class="tabla">
-                <thead><tr><th>Comprobante</th><th>Fecha (UTC)</th><th>Registró</th><th>Tipo</th><th class="num">Total</th></tr></thead>
-                <tbody><tr th:each="v : ${ventas}">
-                    <td th:text="${v['NumeroComprobante']}"></td><td th:text="${v['FechaUTC']}"></td>
-                    <td th:text="${v['Cajero']}"></td><td th:text="${v['Tipo']}"></td><td class="num" th:text="${v['Total']}"></td>
-                </tr></tbody>
-            </table>
+        <section class="bloque plano c-7">
+            <div class="bloque-cab"><h3>Últimas ventas</h3></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Comprobante</th><th>Fecha (UTC)</th><th>Registró</th><th>Tipo</th><th class="num">Total C$</th></tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${ventas}">
+                        <td class="cod" th:text="${v['NumeroComprobante']}"></td><td class="cod" th:text="${v['FechaUTC']}"></td>
+                        <td th:text="${v['Cajero']}"></td>
+                        <td><span class="chip" th:classappend="${v['Tipo'] == 'Credito'} ? 'warn' : 'ok'" th:text="${v['Tipo'] == 'Credito'} ? 'Crédito' : 'Contado'"></span></td>
+                        <td class="num fuerte" th:text="${v['Total']}"></td>
+                    </tr>
+                    <tr th:if="${ventas.isEmpty()}"><td colspan="5" class="vacio">Todavía no hay ventas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </div>
-    <section class="panel">
-        <h2>Ventas consolidadas en corporativo</h2>
-        <p class="nota">Row-Level Security: este reporte de corporativo solo muestra tu sede.</p>
-        <table class="tabla">
-            <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total</th></tr></thead>
-            <tbody><tr th:each="c : ${consolidado}">
-                <td th:text="${c['Sede']}"></td><td th:text="${c['Fecha']}"></td>
-                <td class="num" th:text="${c['Ventas']}"></td><td class="num" th:text="${c['Total']}"></td>
-            </tr></tbody>
-        </table>
+
+    <div class="rejilla seccion">
+        <section class="bloque plano c-7">
+            <div class="bloque-cab"><div>
+                <h3>Clientes</h3>
+                <p class="nota">Todos los clientes de la empresa. Los registrados aquí quedan “pendientes” hasta que corporativo los confirma.</p>
+            </div></div>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${clientes}">
+                        <td class="cod" th:text="${c['Codigo']}"></td><td th:text="${c['Nombre']}"></td><td th:text="${c['Tipo']}"></td>
+                        <td><span class="chip" th:classappend="${c['Confirmado'] == 1} ? 'ok' : 'warn'"
+                                  th:text="${c['Confirmado'] == 1} ? 'En toda la empresa' : 'Pendiente de corporativo'"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <form class="bloque c-5" th:action="@{/sucursal/cliente}" method="post">
+            <div class="bloque-cab"><h3>Registrar cliente</h3></div>
+            <label class="campo"><span>Nombre o razón social</span>
+                <input name="nombre" maxlength="120" minlength="3" required autocomplete="off"></label>
+            <fieldset class="campo">
+                <legend>Tipo de cliente</legend>
+                <div class="segmento">
+                    <label><input type="radio" name="tipo" value="Minorista" checked><span>Minorista</span></label>
+                    <label><input type="radio" name="tipo" value="Mayorista"><span>Mayorista</span></label>
+                </div>
+            </fieldset>
+            <button class="btn tono" type="submit">Registrar cliente</button>
+        </form>
+    </div>
+
+    <section class="seccion">
+        <h2>Lo que corporativo ya recibió</h2>
+        <p class="nota">Reporte de Nexo_Corporativa. Row-Level Security solo te deja ver tu sede.</p>
+        <div class="bloque plano">
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Sede</th><th>Fecha</th><th class="num">Ventas</th><th class="num">Total C$</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${consolidado}">
+                        <td class="fuerte" th:text="${c['Sede']}"></td><td class="cod" th:text="${c['Fecha']}"></td>
+                        <td class="num" th:text="${c['Ventas']}"></td><td class="num fuerte" th:text="${c['Total']}"></td>
+                    </tr>
+                    <tr th:if="${consolidado.isEmpty()}"><td colspan="4" class="vacio">Corporativo todavía no tiene ventas de esta sede.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </section>
 </main>
 </body>

@@ -2,32 +2,60 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Auditoría')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'auditoria')}"></header>
 <main>
-    <h1>Auditoría · Nexo_Corporativa</h1>
-    <h2>Operaciones registradas</h2>
-    <p class="nota">Empleado = quien hizo la operación. Cuenta de conexión = la cuenta de servicio o integración por la que llegó.</p>
-    <table class="tabla">
-        <thead><tr><th>Fecha (UTC)</th><th>Operación</th><th>Objeto</th><th>Empleado</th><th>Cuenta de conexión</th>
-            <th>Sede</th><th>IP de origen</th><th>Resultado</th></tr></thead>
-        <tbody><tr th:each="o : ${operaciones}">
-            <td th:text="${o['FechaUTC']}"></td><td th:text="${o['Tipo']}"></td><td th:text="${o['Objeto']}"></td>
-            <td th:text="${o['Empleado']}"></td><td th:text="${o['CuentaConexion']}"></td><td th:text="${o['SedeId']}"></td>
-            <td th:text="${o['IpOrigen']}"></td><td th:text="${o['Resultado']}"></td>
-        </tr></tbody>
-    </table>
-    <h2>Corridas de integración</h2>
-    <table class="tabla">
-        <thead><tr><th>#</th><th>Proceso</th><th>Sede</th><th>Inicio (UTC)</th><th class="num">Leídos</th>
-            <th class="num">Aplicados</th><th class="num">Duplicados</th><th>Resultado</th><th>Error</th></tr></thead>
-        <tbody><tr th:each="c : ${corridas}">
-            <td th:text="${c['CorridaId']}"></td><td th:text="${c['Proceso']}"></td><td th:text="${c['SedeId']}"></td>
-            <td th:text="${c['InicioUTC']}"></td><td class="num" th:text="${c['Leidos']}"></td>
-            <td class="num" th:text="${c['Aplicados']}"></td><td class="num" th:text="${c['Duplicados']}"></td>
-            <td><span class="etiqueta" th:classappend="${c['Resultado'] == 'Error'} ? 'mala'" th:text="${c['Resultado']}"></span></td>
-            <td th:text="${c['Error']}"></td>
-        </tr></tbody>
-    </table>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup">Nexo_Corporativa</p>
+            <h1>Auditoría</h1>
+            <p class="lead">Empleado es quien hizo la operación; cuenta de conexión es la cuenta de servicio o de integración por la que llegó.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <section>
+        <h2>Operaciones registradas</h2>
+        <div class="bloque plano espacio-arriba">
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>Fecha (UTC)</th><th>Operación</th><th>Objeto</th><th>Empleado</th><th>Cuenta de conexión</th>
+                        <th>Sede</th><th>IP de origen</th><th>Resultado o detalle</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${operaciones}">
+                        <td class="cod" th:text="${o['FechaUTC']}"></td><td class="fuerte" th:text="${o['Tipo']}"></td><td th:text="${o['Objeto']}"></td>
+                        <td th:text="${o['Empleado']}"></td><td class="cod" th:text="${o['CuentaConexion']}"></td><td th:text="${o['SedeId']}"></td>
+                        <td class="cod" th:text="${o['IpOrigen']}"></td>
+                        <td><span class="chip" th:classappend="${o['Resultado'] == 'OK'} ? 'ok' : ''" th:text="${o['Resultado']}"></span></td>
+                    </tr>
+                    <tr th:if="${operaciones.isEmpty()}"><td colspan="8" class="vacio">Sin operaciones registradas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <h2>Corridas de integración</h2>
+        <p class="nota">Cada ejecución de la distribución (D) y la consolidación (C), con lo leído, lo aplicado y los duplicados ignorados.</p>
+        <div class="bloque plano">
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>#</th><th>Proceso</th><th>Sede</th><th>Inicio (UTC)</th><th class="num">Leídos</th>
+                        <th class="num">Aplicados</th><th class="num">Duplicados</th><th>Resultado</th><th>Error</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${corridas}">
+                        <td class="cod" th:text="${c['CorridaId']}"></td><td class="fuerte" th:text="${c['Proceso']}"></td><td th:text="${c['SedeId']}"></td>
+                        <td class="cod" th:text="${c['InicioUTC']}"></td><td class="num" th:text="${c['Leidos']}"></td>
+                        <td class="num" th:text="${c['Aplicados']}"></td><td class="num" th:text="${c['Duplicados']}"></td>
+                        <td><span class="chip" th:classappend="${c['Resultado'] == 'Error'} ? 'err' : 'ok'" th:text="${c['Resultado']}"></span></td>
+                        <td class="nota" th:text="${c['Error']}"></td>
+                    </tr>
+                    <tr th:if="${corridas.isEmpty()}"><td colspan="9" class="vacio">Sin corridas registradas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </main>
 </body>
 </html>

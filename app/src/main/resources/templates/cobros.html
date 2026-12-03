@@ -2,33 +2,50 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos :: cabeza('Cobros')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'cobros')}"></header>
 <main>
-    <h1 th:text="'Cuentas por cobrar · ' + ${u.sede.nombre}">Cuentas por cobrar</h1>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup" th:text="${u.sede.nombre}">Sede</p>
+            <h1>Cuentas por cobrar</h1>
+            <p class="lead">El importe original de la venta nunca cambia: cada abono baja el saldo. No se aceptan abonos mayores que la deuda.</p>
+        </div>
+    </div>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <table class="tabla">
-        <thead><tr><th>Comprobante</th><th>Cliente</th><th class="num">Original</th><th class="num">Abonado</th>
-            <th class="num">Saldo</th><th>Vence</th><th sec:authorize="hasRole('CAJERO')">Abonar</th></tr></thead>
-        <tbody>
-        <tr th:each="s : ${saldos}">
-            <td th:text="${s['NumeroComprobante']}"></td>
-            <td th:text="${s['ClienteCodigo']} + ' ' + ${s['Cliente']}"></td>
-            <td class="num" th:text="${s['ImporteInicial']}"></td>
-            <td class="num" th:text="${s['Abonado']}"></td>
-            <td class="num fuerte" th:text="${s['Saldo']}"></td>
-            <td th:text="${s['Vencimiento']}"></td>
-            <td sec:authorize="hasRole('CAJERO')">
-                <form class="en-linea" th:if="${s['Saldo'] > 0}" th:action="@{/cobros}" method="post">
-                    <input type="hidden" name="ventaId" th:value="${s['VentaId']}">
-                    <input name="importe" type="number" step="0.01" min="0.01" required placeholder="C$">
-                    <button type="submit">Abonar</button>
-                </form>
-            </td>
-        </tr>
-        <tr th:if="${saldos.isEmpty()}"><td colspan="7">No hay ventas a crédito.</td></tr>
-        </tbody>
-    </table>
-    <p class="nota">La base rechaza abonos mayores que el saldo; el importe original nunca se modifica.</p>
+
+    <div class="cifras" th:with="pend=${saldos.?[get('Saldo') > 0]}">
+        <div class="cifra"><b th:text="${pend.size()}">0</b><span>ventas a crédito con saldo</span></div>
+        <div class="cifra"><b th:text="'C$ ' + ${#numbers.formatDecimal(pend.isEmpty() ? 0 : #aggregates.sum(pend.![get('Saldo')]), 1, 'COMMA', 2, 'POINT')}">0</b><span>saldo pendiente total</span></div>
+        <div class="cifra"><b th:text="'C$ ' + ${#numbers.formatDecimal(saldos.isEmpty() ? 0 : #aggregates.sum(saldos.![get('Abonado')]), 1, 'COMMA', 2, 'POINT')}">0</b><span>abonado hasta hoy</span></div>
+    </div>
+
+    <section class="bloque plano">
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead><tr><th>Comprobante</th><th>Cliente</th><th class="num">Original</th><th class="num">Abonado</th>
+                    <th class="num">Saldo</th><th>Vence</th><th sec:authorize="hasRole('CAJERO')">Registrar abono</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${saldos}">
+                    <td class="cod" th:text="${s['NumeroComprobante']}"></td>
+                    <td><span class="fuerte" th:text="${s['Cliente']}"></span> <span class="cod" th:text="${s['ClienteCodigo']}"></span></td>
+                    <td class="num" th:text="${s['ImporteInicial']}"></td>
+                    <td class="num" th:text="${s['Abonado']}"></td>
+                    <td class="num fuerte" th:text="${s['Saldo']}"></td>
+                    <td th:text="${s['Vencimiento']}"></td>
+                    <td sec:authorize="hasRole('CAJERO')">
+                        <form class="en-linea" th:if="${s['Saldo'] > 0}" th:action="@{/cobros}" method="post">
+                            <input type="hidden" name="ventaId" th:value="${s['VentaId']}">
+                            <input name="importe" type="number" step="0.01" min="0.01" th:max="${s['Saldo']}" required placeholder="C$" aria-label="Importe del abono">
+                            <button class="btn chico" type="submit">Abonar</button>
+                        </form>
+                        <span class="chip ok" th:unless="${s['Saldo'] > 0}">Pagada</span>
+                    </td>
+                </tr>
+                <tr th:if="${saldos.isEmpty()}"><td colspan="7" class="vacio">No hay ventas a crédito en esta sucursal.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </body>
 </html>

@@ -2,37 +2,79 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Ventas')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'ventas')}"></header>
 <main>
-    <h1 th:text="'Registrar venta · ' + ${u.sede.nombre}">Registrar venta</h1>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup" th:text="${u.sede.nombre}">Sede</p>
+            <h1>Registrar venta</h1>
+            <p class="lead">El precio lo fija la base de datos según la lista del cliente. Lo que está en tránsito no se puede vender.</p>
+        </div>
+    </div>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <div class="columnas">
-        <form class="panel" th:action="@{/ventas}" method="post">
-            <label>Cliente
-                <select name="clienteId" required>
-                    <option th:each="c : ${clientes}" th:value="${c['ClienteId']}"
+
+    <div class="rejilla">
+        <form class="bloque c-7" th:action="@{/ventas}" method="post" data-venta>
+            <div class="bloque-cab"><h3>Nueva venta</h3></div>
+
+            <label class="campo"><span>Cliente</span>
+                <select name="clienteId" required data-cliente>
+                    <option th:each="c : ${clientes}" th:value="${c['ClienteId']}" th:attr="data-tipo=${c['Tipo']}"
+                            th:selected="${clienteElegido != null and #strings.equalsIgnoreCase(clienteElegido, '' + c['ClienteId'])}"
                             th:text="${c['Codigo']} + ' · ' + ${c['Nombre']} + ' (' + ${c['Tipo']} + ')'"></option>
                 </select>
             </label>
-            <label>Tipo de venta
-                <select name="tipo"><option>Contado</option><option value="Credito">Crédito</option></select>
-            </label>
-            <p class="nota">El precio se toma de la lista del cliente (minorista o mayorista) y lo fija la base de datos.</p>
-            <div class="linea" th:each="i : ${#numbers.sequence(1, 3)}">
-                <select name="productoId">
-                    <option value="">— producto —</option>
-                    <option th:each="p : ${productos}" th:value="${p['ProductoId']}"
-                            th:text="${p['Codigo']} + ' ' + ${p['Nombre']} + ' · C$' + ${p['Minorista']} + ' / C$' + ${p['Mayorista']}"></option>
-                </select>
-                <input name="cantidad" type="number" min="1" placeholder="Cant.">
+
+            <fieldset class="campo">
+                <legend>Tipo de venta</legend>
+                <div class="segmento">
+                    <label><input type="radio" name="tipo" value="Contado" checked><span>Contado</span></label>
+                    <label><input type="radio" name="tipo" value="Credito"><span>Crédito</span></label>
+                </div>
+            </fieldset>
+
+            <div class="lineas-cab" aria-hidden="true"><span>Producto</span><span>Cantidad</span><span></span></div>
+            <div class="lineas" data-lineas>
+                <div class="linea" th:each="i : ${#numbers.sequence(1, 2)}" data-linea>
+                    <select name="productoId" aria-label="Producto" data-producto>
+                        <option value="">Elegir producto</option>
+                        <option th:each="p : ${productos}" th:value="${p['ProductoId']}"
+                                th:attr="data-minorista=${p['Minorista']},data-mayorista=${p['Mayorista']}"
+                                th:text="${p['Codigo']} + ' · ' + ${p['Nombre']}"></option>
+                    </select>
+                    <input name="cantidad" type="number" min="1" inputmode="numeric" placeholder="0" aria-label="Cantidad" data-cantidad>
+                    <button class="quitar" type="button" aria-label="Quitar producto" data-quitar>×</button>
+                </div>
             </div>
-            <button type="submit">Registrar venta</button>
+            <button class="btn tono chico" type="button" data-agregar>+ Agregar producto</button>
+
+            <div class="total"><span>Total estimado</span><b data-total>C$ 0.00</b></div>
+            <button class="btn" type="submit">Registrar venta</button>
         </form>
-        <section class="panel">
-            <h2>Existencias de la sucursal</h2>
-            <p class="nota">Lo que está en tránsito no se puede vender hasta que inventario confirme la recepción.</p>
-            <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
-        </section>
+
+        <div class="pila c-5">
+            <form class="bloque" th:action="@{/ventas/cliente}" method="post">
+                <div class="bloque-cab"><div>
+                    <h3>¿Cliente nuevo?</h3>
+                    <p class="nota">Se registra en esta sucursal y queda listo para venderle. Corporativo lo recibe en la próxima consolidación.</p>
+                </div></div>
+                <label class="campo"><span>Nombre o razón social</span>
+                    <input name="nombre" maxlength="120" minlength="3" required autocomplete="off"></label>
+                <fieldset class="campo">
+                    <legend>Tipo de cliente</legend>
+                    <div class="segmento">
+                        <label><input type="radio" name="tipo" value="Minorista" checked><span>Minorista</span></label>
+                        <label><input type="radio" name="tipo" value="Mayorista"><span>Mayorista</span></label>
+                    </div>
+                </fieldset>
+                <button class="btn tono" type="submit">Registrar cliente</button>
+            </form>
+
+            <section class="bloque plano">
+                <div class="bloque-cab"><h3>Existencias de la sucursal</h3></div>
+                <div th:replace="~{fragmentos :: existencias(${existencias})}"></div>
+            </section>
+        </div>
     </div>
 </main>
 </body>

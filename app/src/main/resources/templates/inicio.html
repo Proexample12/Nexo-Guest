@@ -2,25 +2,38 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos :: cabeza('Inicio')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'inicio')}"></header>
 <main>
-    <h1 th:text="'Hola, ' + ${u.nombreCompleto}">Hola</h1>
-    <dl class="ficha">
-        <dt>Usuario</dt><dd th:text="${u.username}"></dd>
-        <dt>Perfil</dt><dd th:text="${u.rolLegible}"></dd>
-        <dt>Sede</dt><dd th:text="${u.sede.nombre}"></dd>
-        <dt>Base de datos</dt><dd th:text="${u.sede.base}"></dd>
-        <dt>Credencial validada en</dt><dd th:text="${u.fuente}"></dd>
-    </dl>
-    <div class="tarjetas">
-        <a class="tarjeta" sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}"><b>Registrar venta</b><span>Precios vigentes y existencias de tu sucursal</span></a>
-        <a class="tarjeta" sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}"><b>Cuentas por cobrar</b><span>Saldos de clientes y abonos</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}"><b>Inventario</b><span>Mercancía en tránsito y recepción</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}"><b>Mi sucursal</b><span>Existencias, ventas y consolidado de tu sede</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}"><b>Almacén central</b><span>Existencias y despachos a sucursales</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}"><b>Catálogo</b><span>Precios y clientes corporativos</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}"><b>Reportes</b><span>Ventas consolidadas, saldos y traslados</span></a>
-        <a class="tarjeta" sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}"><b>Auditoría</b><span>Operaciones y corridas de integración</span></a>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup" th:text="${u.sede.nombre}">Sede</p>
+            <h1 th:text="'Hola, ' + ${u.nombreCompleto}">Hola</h1>
+            <div class="perfil">
+                <span>Usuario <b th:text="${u.username}"></b></span>
+                <span>Perfil <b th:text="${u.rolLegible}"></b></span>
+                <span>Base de datos <b th:text="${u.sede.base}"></b></span>
+                <span>Credencial validada en <b th:text="${u.fuente}"></b></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="accesos">
+        <a class="acceso" sec:authorize="hasRole('VENDEDOR')" th:href="@{/ventas}">
+            <h3>Registrar venta</h3><p>Precios vigentes, existencias de tu sucursal y clientes nuevos.</p><span class="ir">Abrir ventas →</span></a>
+        <a class="acceso" sec:authorize="hasAnyRole('CAJERO','CXC')" th:href="@{/cobros}">
+            <h3>Cuentas por cobrar</h3><p>Saldos de las ventas a crédito y registro de abonos.</p><span class="ir">Abrir cobros →</span></a>
+        <a class="acceso" sec:authorize="hasRole('INVENTARIO')" th:href="@{/inventario}">
+            <h3>Inventario</h3><p>Mercancía en tránsito, recepción y existencias de la tienda.</p><span class="ir">Abrir inventario →</span></a>
+        <a class="acceso" sec:authorize="hasRole('GERENTE_SUCURSAL')" th:href="@{/sucursal}">
+            <h3>Mi sucursal</h3><p>Existencias, últimas ventas, clientes y lo consolidado de tu sede.</p><span class="ir">Abrir supervisión →</span></a>
+        <a class="acceso" sec:authorize="hasRole('ALMACEN')" th:href="@{/almacen}">
+            <h3>Almacén central</h3><p>Existencia del almacén y despachos a las sucursales.</p><span class="ir">Abrir almacén →</span></a>
+        <a class="acceso" sec:authorize="hasRole('ADMIN_COMERCIAL')" th:href="@{/catalogo}">
+            <h3>Catálogo</h3><p>Precios con vigencia y clientes de toda la empresa.</p><span class="ir">Abrir catálogo →</span></a>
+        <a class="acceso" sec:authorize="hasRole('GERENTE_GENERAL')" th:href="@{/reportes}">
+            <h3>Reportes</h3><p>Ventas consolidadas, saldo por sede y conciliación de traslados.</p><span class="ir">Abrir reportes →</span></a>
+        <a class="acceso" sec:authorize="hasRole('AUDITOR')" th:href="@{/auditoria}">
+            <h3>Auditoría</h3><p>Quién hizo qué y cada corrida de integración.</p><span class="ir">Abrir auditoría →</span></a>
     </div>
 </main>
 </body>

@@ -2,33 +2,57 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Inventario')}"></head>
 <body>
-<header th:replace="~{fragmentos :: barra(${u})}"></header>
+<header th:replace="~{fragmentos :: barra(${u}, 'inventario')}"></header>
 <main>
-    <h1 th:text="'Inventario · ' + ${u.sede.nombre}">Inventario</h1>
+    <div class="cabecera">
+        <div class="cabecera-txt">
+            <p class="sup" th:text="${u.sede.nombre}">Sede</p>
+            <h1>Inventario</h1>
+            <p class="lead">La mercancía despachada por el almacén llega en tránsito. Cuéntala y confirma lo que de verdad recibiste: solo entonces se puede vender.</p>
+        </div>
+    </div>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <h2>Mercancía en tránsito</h2>
-    <p class="nota" th:if="${traslados.isEmpty()}">No hay traslados en tránsito hacia esta sucursal.</p>
-    <form class="panel" th:each="t : ${traslados}" th:action="@{/inventario/recepcion}" method="post">
-        <input type="hidden" name="trasladoId" th:value="${t.key}">
-        <h3 th:text="'Traslado despachado el ' + ${t.value[0]['FechaDespachoUTC']} + ' (UTC)'"></h3>
-        <table class="tabla">
-            <thead><tr><th>Producto</th><th class="num">Despachado</th><th>Recibido (contado)</th></tr></thead>
-            <tbody>
-            <tr th:each="l : ${t.value}">
-                <td th:text="${l['Codigo']} + ' ' + ${l['Nombre']}"></td>
-                <td class="num" th:text="${l['Despachado']}"></td>
-                <td>
-                    <input type="hidden" name="productoId" th:value="${l['ProductoId']}">
-                    <input name="recibido" type="number" min="0" th:max="${l['Despachado']}" th:value="${l['Despachado']}" required>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-        <button type="submit">Confirmar recepción</button>
-        <p class="nota">Si recibes menos de lo despachado, la diferencia queda "por aclarar" en corporativo.</p>
-    </form>
-    <h2>Existencias</h2>
-    <table th:replace="~{fragmentos :: existencias(${existencias})}"></table>
+
+    <section>
+        <h2>Mercancía en tránsito</h2>
+        <p class="nota espacio-arriba espacio-abajo">Si recibes menos de lo despachado, la diferencia queda “por aclarar” en corporativo.</p>
+        <div class="bloque vacio" th:if="${traslados.isEmpty()}">No hay traslados en camino hacia esta sucursal.</div>
+        <div class="pila">
+            <form class="bloque" th:each="t : ${traslados}" th:action="@{/inventario/recepcion}" method="post">
+                <input type="hidden" name="trasladoId" th:value="${t.key}">
+                <div class="bloque-cab">
+                    <div>
+                        <h3>Traslado desde el almacén central</h3>
+                        <p class="nota" th:text="'Despachado el ' + ${t.value[0]['FechaDespachoUTC']} + ' (UTC)'"></p>
+                    </div>
+                    <span class="chip warn">En tránsito</span>
+                </div>
+                <div class="tabla-caja">
+                    <table class="tabla">
+                        <thead><tr><th>Producto</th><th class="num">Despachado</th><th class="col-recibido">Recibido (contado)</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${t.value}">
+                            <td><span class="cod" th:text="${l['Codigo']}"></span> <span th:text="${l['Nombre']}"></span></td>
+                            <td class="num fuerte" th:text="${l['Despachado']}"></td>
+                            <td>
+                                <input type="hidden" name="productoId" th:value="${l['ProductoId']}">
+                                <input name="recibido" type="number" min="0" th:max="${l['Despachado']}" th:value="${l['Despachado']}" required
+                                       th:attr="aria-label='Recibido de ' + ${l['Nombre']}">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="acciones espacio-arriba"><button class="btn" type="submit">Confirmar recepción</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <h2>Existencias</h2>
+        <p class="nota">Disponible: lo que se puede vender. En tránsito: lo que viene en camino.</p>
+        <div class="bloque plano"><div th:replace="~{fragmentos :: existencias(${existencias})}"></div></div>
+    </section>
 </main>
 </body>
 </html>

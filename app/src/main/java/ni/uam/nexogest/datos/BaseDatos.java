@@ -70,8 +70,16 @@ public class BaseDatos implements DisposableBean {
     /** Consulta ejecutada como el empleado. Devuelve filas como mapas columna-valor. */
     public List<Map<String, Object>> consultar(String clave, String empleado, String sql, Object... args) {
         String lote = "SET NOCOUNT ON; EXECUTE AS USER = ?; " + sql + "; REVERT;";
-        return servicio(clave).queryForList(lote, conEmpleado(empleado, args));
+        List<Map<String, Object>> filas = servicio(clave).queryForList(lote, conEmpleado(empleado, args));
+        // Fechas legibles en pantalla: 2026-12-03 04:20 (sin segundos ni milisegundos)
+        for (Map<String, Object> f : filas) {
+            f.replaceAll((k, v) -> v instanceof java.sql.Timestamp t ? t.toLocalDateTime().format(FECHA) : v);
+        }
+        return filas;
     }
+
+    private static final java.time.format.DateTimeFormatter FECHA =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     /** Una sola fila (o null) ejecutada como el empleado. */
     public Map<String, Object> consultarUna(String clave, String empleado, String sql, Object... args) {

@@ -26,7 +26,7 @@ public class ConfiguracionSeguridad {
     @Bean
     SecurityFilterChain cadena(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(a -> a
-                        .requestMatchers("/login", "/css/**").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/ventas/**").hasRole("VENDEDOR")
                         .requestMatchers(HttpMethod.POST, "/cobros/**").hasRole("CAJERO")
                         .requestMatchers("/cobros/**").hasAnyRole("CAJERO", "CXC")
@@ -40,7 +40,8 @@ public class ConfiguracionSeguridad {
                 .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
                 .logout(l -> l.logoutSuccessUrl("/login?salir").permitAll())
                 .headers(h -> h
-                        .contentSecurityPolicy(c -> c.policyDirectives("default-src 'self'; style-src 'self'"))
+                        .contentSecurityPolicy(c -> c.policyDirectives("default-src 'self'; script-src 'self'; "
+                                + "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"))
                         .frameOptions(f -> f.deny()));
         return http.build();
     }

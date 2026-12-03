@@ -22,7 +22,7 @@ if (Test-Path (Split-Path $tmp)) { Remove-Item (Split-Path $tmp) -Recurse -Force
 New-Item -ItemType Directory -Force "$tmp\sql\pruebas", "$tmp\herramientas", "$tmp\app" | Out-Null
 Copy-Item "$raiz\sql\*.sql" "$tmp\sql\"
 Copy-Item "$raiz\sql\pruebas\R*.sql" "$tmp\sql\pruebas\"
-Copy-Item "$raiz\herramientas\desplegar_azure.ps1", "$raiz\herramientas\pruebas_recuperacion.ps1", "$raiz\herramientas\prueba_R4.ps1" "$tmp\herramientas\"
+Copy-Item "$raiz\herramientas\desplegar_azure.ps1", "$raiz\herramientas\actualizar_azure.ps1", "$raiz\herramientas\pruebas_recuperacion.ps1", "$raiz\herramientas\prueba_R4.ps1" "$tmp\herramientas\"
 Copy-Item "$raiz\app\target\nexogest.jar", "$raiz\app\LEEME.md" "$tmp\app\"
 
 New-Item -ItemType Directory -Force "$raiz\dist" | Out-Null
